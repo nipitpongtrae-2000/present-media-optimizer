@@ -1,0 +1,5 @@
+python-pptx>=1.0
+PyYAML>=6.0
+Pillow>=10.0
+lxml>=5.0
+# optional, for `pmo preview`: LibreOffice (soffice) and poppler (pdftoppm)

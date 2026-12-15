@@ -1,0 +1,17 @@
+{
+  "name": "default",
+  "template": null,
+  "size_in": [13.333, 7.5],
+  "colors": {
+    "bg": "FFFFFF",
+    "surface": "F1F5F9",
+    "text": "1E293B",
+    "muted": "64748B",
+    "primary": "1D4ED8",
+    "on_primary": "FFFFFF",
+    "accent": "F59E0B"
+  },
+  "chart": ["1D4ED8", "F59E0B", "10B981", "EF4444", "8B5CF6", "06B6D4"],
+  "fonts": {"heading": "Leelawadee UI", "body": "Leelawadee UI"},
+  "sizes": {"cover": 48, "title": 34, "body": 22, "small": 14, "big_number": 96}
+}

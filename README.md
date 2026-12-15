@@ -1,0 +1,49 @@
+# Present Media Optimizer
+
+Framework สำหรับทำ PowerPoint (.pptx) ด้วย Claude Code แบบประหยัด token และแก้งานได้ตรงจุด
+
+## หลักการ
+- **AI ไม่เขียนโค้ดสไลด์** สไลด์หนึ่งหน้าคือไฟล์ YAML สั้นๆ (layout + ข้อความ) แล้วสคริปต์ `pmo` สร้าง .pptx ให้
+- **สไลด์แยกหน้าละไฟล์** แก้หน้าไหนก็อ่านแค่หน้านั้น
+- **Reference อ่านครั้งเดียว** Researcher สรุปเป็น `facts.md` คนอื่นอ่านแค่ไฟล์สรุป
+- **Theme อยู่ไฟล์เดียว** (`themes/<name>/theme.json`) import จาก .pptx ที่มีอยู่ได้
+- **QA ด้วยสคริปต์ก่อน** `pmo check` ตรวจข้อความล้นกรอบ จำนวน bullet และตัวเลขที่ไม่มีใน facts.md แล้ว AI ดูเฉพาะหน้าที่ถูก flag
+
+## ตำแหน่ง
+| ตำแหน่ง | หน้าที่ |
+|---|---|
+| PM (session หลัก) | คุยกับคุณ, ถือ brief และ outline, ส่งงานต่อ |
+| Researcher | สรุป reference/ข้อมูลเป็น facts.md ครั้งเดียว |
+| Writer | เขียน/แก้ข้อความทีละหน้า |
+| Designer | theme และการเลือก layout |
+| QA | ตรวจ ไม่แก้เอง |
+
+## เริ่มใช้งาน
+```bash
+pip install -r requirements.txt
+claude            # เปิด Claude Code ในโฟลเดอร์นี้
+/new-deck         # wizard ถามทีละข้อ: เป้าหมาย ผู้ฟัง reference ข้อมูล theme
+```
+
+## แก้งาน
+```
+/edit example S04.left.bullets[1] เปลี่ยนเป็น "ทั้งปี 700 ล้านบาท เติบโตสูงสุด"
+```
+หรือพูดง่ายๆ ว่า "S4 bullet 1 ฝั่งซ้าย เปลี่ยนเป็น ..." ระบบจะแก้แค่ตรงนั้น บันทึกลง `CHANGELOG.md` แล้ว build + check เฉพาะหน้านั้น
+
+## คำสั่ง
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `python -m pmo new <deck> --theme <name>` | สร้างโฟลเดอร์งานใหม่ |
+| `python -m pmo outline <deck>` | ดูภาพรวม 1 บรรทัดต่อหน้า |
+| `python -m pmo build <deck>` | สร้าง `decks/<deck>/build/<deck>.pptx` |
+| `python -m pmo check <deck> [S03 ...]` | ตรวจแบบอัตโนมัติ |
+| `python -m pmo layouts [name]` | ดู layout ทั้งหมดและช่องที่ต้องใส่ |
+| `python -m pmo themes` | ดู theme ที่มี |
+| `python -m pmo import-theme file.pptx <name>` | import theme จาก .pptx |
+| `python -m pmo preview <deck> [S03]` | ทำรูป PNG ต่อหน้า (ต้องมี LibreOffice) |
+
+## Layout ที่มี
+cover, section, bullets, two-col, image, chart (bar/column/line/pie), table, big-number, quote, closing
+
+ดูตัวอย่างครบทุกส่วนได้ที่ `decks/example/`
