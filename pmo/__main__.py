@@ -138,10 +138,33 @@ def cmd_delete(a):
 def cmd_theme_set(a):
     from .edit import theme_set
 
-    old = theme_set(a.theme, a.key, a.value)
+    old = theme_set(a.theme, a.key, a.value, Deck(a.deck) if a.deck else None)
     print(f"{a.theme}.{a.key}: {old} -> {a.value}")
     if a.deck:
         _after_edit(Deck(a.deck), [])
+
+
+def cmd_digest(a):
+    from .digest import run
+
+    print(run(Deck(a.deck)))
+
+
+def cmd_find(a):
+    from .deck import texts
+
+    deck = Deck(a.deck)
+    q = a.text.lower()
+    hits = [f"{sid}.{addr}: {t}" for sid, d in deck.slides() for addr, t in texts(d) if q in t.lower()]
+    print("\n".join(hits[:20]) if hits else "not found")
+
+
+def cmd_undo(a):
+    from .edit import undo
+
+    deck = Deck(a.deck)
+    print(undo(deck))
+    _after_edit(deck, [])
 
 
 def main(argv=None):
@@ -160,6 +183,9 @@ def main(argv=None):
     s = sub.add_parser("insert", help="insert slide: insert <deck> S07 '{layout: bullets, ...}'"); s.add_argument("deck"); s.add_argument("after"); s.add_argument("value"); s.set_defaults(f=cmd_insert)
     s = sub.add_parser("delete", help="delete a slide and renumber"); s.add_argument("deck"); s.add_argument("sid"); s.set_defaults(f=cmd_delete)
     s = sub.add_parser("theme-set", help="theme-set <theme> colors.primary 047857 [--deck d]"); s.add_argument("theme"); s.add_argument("key"); s.add_argument("value"); s.add_argument("--deck"); s.set_defaults(f=cmd_theme_set)
+    s = sub.add_parser("digest", help="summarise refs/ data with code -> refs/_digest.md"); s.add_argument("deck"); s.set_defaults(f=cmd_digest)
+    s = sub.add_parser("find", help="find element addresses by text"); s.add_argument("deck"); s.add_argument("text"); s.set_defaults(f=cmd_find)
+    s = sub.add_parser("undo", help="undo the last set/insert/delete/theme-set"); s.add_argument("deck"); s.set_defaults(f=cmd_undo)
     a = p.parse_args(argv)
     a.f(a)
 

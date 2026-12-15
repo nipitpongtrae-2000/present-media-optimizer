@@ -40,9 +40,21 @@ V01 = HERE / "v01"
 CLAUDE_MD = read(V01 / "CLAUDE.md")
 AGENT = {n: read(V01 / f"{n}.md") for n in ("researcher", "writer", "designer", "qa")}
 CMD = {n: read(V01 / f"{n}.md") for n in ("new-deck", "edit", "build")}
-CLAUDE2 = read(ROOT / "CLAUDE.md")
-AGENT2 = {n: read(ROOT / ".claude" / "agents" / f"{n}.md") for n in ("researcher", "writer", "designer", "qa")}
-CMD2 = {n: read(ROOT / ".claude" / "commands" / f"{n}.md") for n in ("new-deck", "edit", "build")}
+V02 = HERE / "v02"
+CLAUDE2 = read(V02 / "CLAUDE.md")
+AGENT2 = {n: read(V02 / f"{n}.md") for n in ("researcher", "writer", "designer", "qa")}
+CMD2 = {n: read(V02 / f"{n}.md") for n in ("new-deck", "edit", "build")}
+CLAUDE3 = read(ROOT / "CLAUDE.md")
+AGENT3 = {n: read(ROOT / ".claude" / "agents" / f"{n}.md") for n in ("researcher", "writer", "designer", "qa")}
+CMD3 = {n: read(ROOT / ".claude" / "commands" / f"{n}.md") for n in ("new-deck", "edit", "build")}
+
+
+def pmo_cmd(cmd, base, theme, name):
+    """Run one pmo edit command for real; return (shown command, stdout)."""
+    verb, *args = cmd
+    argv = [verb, theme, args[1], args[2], "--deck", str(base)] if verb == "theme-set" else [verb, str(base), *args]
+    res = subprocess.run([sys.executable, "-m", "pmo", *argv], cwd=ROOT, capture_output=True, text=True, check=True)
+    return "python -m pmo " + " ".join(argv).replace(str(base), name).replace(theme, "default"), res.stdout
 TOOL_CALL = "x" * 140  # a tool call (Read/Bash with a path) ≈ 40 tokens
 
 
@@ -265,6 +277,49 @@ def run_case(src: Path, log: list):
     E2.add(CLAUDE2, CMD2["edit"])
     A2 = L("agent")("edit1", "agent")  # the agent baseline also edits in a new session (reads the script once)
 
+    # ---- framework v0.3: one-form wizard, data digested by code, PM writes slides itself
+    base3 = WORK / f"{name}-v03"
+    if base3.exists():
+        shutil.rmtree(base3)
+    shutil.copytree(src, base3, ignore=shutil.ignore_patterns("build"))
+    theme3 = f"sim3-{name}"
+    shutil.copytree(ROOT / "themes" / orig_theme, ROOT / "themes" / theme3, dirs_exist_ok=True)
+    (base3 / "brief.md").write_text(read(base3 / "brief.md").replace(f"theme: {orig_theme}", f"theme: {theme3}"), encoding="utf-8")
+    D3 = Deck(base3)
+    V3 = L("framework-v0.3")
+    P3 = V3("create", "pm")
+    P3.add(CLAUDE3, CMD3["new-deck"])
+    P3.call("กรอกแบบฟอร์มนี้ได้เลย 1 ชื่องาน 2 ข้อความหลัก 3 ผู้ฟัง 4 เวลา 5 ภาษา 6 reference 7 theme (ก)(ข)(ค)")
+    P3.add("\n".join(answers))
+    P3.call(TOOL_CALL + brief); P3.add("created")
+    ref_files = [p for p in (base3 / "refs").glob("*") if p.is_file() and not p.name.startswith((".", "_"))]
+    data_refs = [p for p in ref_files if p.suffix in (".csv", ".tsv")]
+    text_refs = "\n\n".join(read(p) for p in ref_files if p not in data_refs)
+    if data_refs:
+        from pmo.digest import run as digest
+        P3.call(TOOL_CALL); P3.add(digest(D3))
+    if est(text_refs) > 300:
+        P3.call(TOOL_CALL)
+        R3 = V3("create", "researcher")
+        R3.add(CLAUDE3, AGENT3["researcher"], TOOL_CALL)
+        R3.call(TOOL_CALL); R3.add(brief, text_refs)
+        R3.call(facts); R3.add("File written")
+        R3.call("เพิ่ม facts แล้ว")
+        P3.add("researcher: เพิ่ม facts แล้ว")
+        P3.call(TOOL_CALL); P3.add(facts)
+    else:
+        P3.call(facts); P3.add("File written")
+    P3.call(outline + " (ก) OK (ข) แก้")
+    P3.add("ก")
+    P3.call(TOOL_CALL); P3.add(layouts_txt)
+    for b in range(0, n_slides, 10):
+        P3.call("\n".join(y for _, y in slides[b:b + 10])); P3.add("Files written")
+    build(D3, base3 / "build" / f"{name}.pptx")
+    P3.call(TOOL_CALL); P3.add(f"built · {n_slides} slides", "\n".join(qa.run(D3)) or "OK")
+    P3.call("เสร็จแล้ว decks/%s/build/%s.pptx" % (name, name))
+    E3 = V3("edit1", "pm")
+    E3.add(CLAUDE3, CMD3["edit"])
+
     script = script0
     results = {"case": name, "slides": n_slides, "refs_tokens": est(refs), "script_tokens": est(script0), "edits": []}
     for k, (kind, request, role, apply, cmd) in enumerate(edits, start=1):
@@ -315,17 +370,13 @@ def run_case(src: Path, log: list):
         A2.call(TOOL_CALL); A2.add("saved deck.pptx")
         A2.call("แก้เสร็จ: " + request)
         # framework v0.2: one pmo command, run for real
-        verb, *args = cmd
-        if verb == "theme-set":
-            argv = [verb, theme2, args[1], args[2], "--deck", str(base2)]
-        else:
-            argv = [verb, str(base2), *args]
-        res = subprocess.run([sys.executable, "-m", "pmo", *argv], cwd=ROOT, capture_output=True, text=True, check=True)
-        shown = " ".join(argv).replace(str(base2), name).replace(theme2, "default")
-        E2.phase = phase
-        E2.add(request)
-        E2.call(TOOL_CALL[:20] + "python -m pmo " + shown); E2.add(res.stdout)
-        E2.call("แก้แล้ว: " + request)
+        for E, base_x, theme_x in ((E2, base2, theme2), (E3, base3, theme3)):
+            shown, out = pmo_cmd(cmd, base_x, theme_x, name)
+            E.phase = phase
+            E.add(request)
+            E.call(TOOL_CALL[:20] + shown); E.add(out)
+            E.call("แก้แล้ว: " + request)
+        assert [yaml.safe_load(read(f)) for f in D2.slide_files()] == [yaml.safe_load(read(f)) for f in D3.slide_files()]
         same = [yaml.safe_load(read(f)) for f in D.slide_files()] == [yaml.safe_load(read(f)) for f in D2.slide_files()]
         assert same and json.loads(read(ROOT / "themes" / theme2 / "theme.json"))["colors"].get("primary") == \
             json.loads(read(ROOT / "themes" / sim_theme / "theme.json"))["colors"].get("primary"), (name, phase)
@@ -341,6 +392,7 @@ def run_case(src: Path, log: list):
     results["final_slides_framework"] = len(D.slide_files())
     shutil.rmtree(ROOT / "themes" / sim_theme)
     shutil.rmtree(ROOT / "themes" / theme2)
+    shutil.rmtree(ROOT / "themes" / theme3)
     return results
 
 

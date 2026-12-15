@@ -39,19 +39,21 @@
 <div class="tk" lang="th">
   <header id="top">
     <h1>การใช้ token: framework ทำ presentation เทียบกับวิธีอื่น</h1>
-    <p class="lead" data-read lang="th">ตอนแก้งาน framework v0.2 ใช้ token เฉลี่ย
-      <b data-draw="v2edit" data-source="summary" data-field="v2_per_edit" data-row="0" class="dash-skeleton">—</b> ต่อครั้ง
+    <p class="lead" data-read lang="th">ตอนแก้งาน framework v0.3 ใช้ token เฉลี่ย
+      <b data-draw="v3edit" data-source="summary" data-field="v3_per_edit" data-row="0" class="dash-skeleton">—</b> ต่อครั้ง
       เทียบกับ <b data-draw="chatedit" data-source="summary" data-field="chat_per_edit" data-row="0" class="dash-skeleton">—</b>
       ของการสั่งแชทให้ทำสคริปต์ใหม่ทั้งชุด หรือน้อยกว่า
       <b data-draw="savechat" data-source="summary" data-field="saving_vs_chat_pct" data-row="0" class="dash-skeleton">—</b>%
-      ส่วนตอนสร้างครั้งแรกยังใช้มากกว่าแชท เพราะมีหลายขั้นตอนกว่า</p>
+      ตอนสร้างครั้งแรก ค่าใช้จ่ายเทียบเท่าก็ต่ำกว่าแชท
+      <b data-draw="savecreate" data-source="summary" data-field="create_saving_vs_chat_pct" data-row="0" class="dash-skeleton">—</b>%
+      แม้จำนวน token รวมจะมากกว่า เพราะส่งบริบทเดิมซ้ำหลายรอบ ซึ่งส่วนนั้น cache ได้และคิดราคาถูกกว่ามาก</p>
     <p class="sub">5 เคสตัวอย่าง (ข้อมูลจำลอง) · แต่ละเคสสร้าง 1 ครั้ง แล้วแก้ 5 รอบ · ตัวเลขเป็นค่าประมาณจากการนับตัวอักษร</p>
   </header>
 
   <section class="tiles" id="per-edit" data-source="summary">
     <div class="card tile" id="tile-v2" data-embeddable>
-      <div class="lbl"><i class="sw" data-draw="sw0"></i>Framework v0.2</div>
-      <div class="num"><span data-draw="t_v2" data-source="summary" data-field="v2_per_edit" data-row="0" class="dash-skeleton">—</span></div>
+      <div class="lbl"><i class="sw" data-draw="sw0"></i>Framework v0.3 (ล่าสุด)</div>
+      <div class="num"><span data-draw="t_v3" data-source="summary" data-field="v3_per_edit" data-row="0" class="dash-skeleton">—</span></div>
       <div class="unit">token ต่อการแก้ 1 ครั้ง (เฉลี่ย 25 ครั้ง)</div>
     </div>
     <div class="card tile" id="tile-chat">
@@ -65,24 +67,24 @@
       <div class="unit">token ต่อการแก้ 1 ครั้ง</div>
     </div>
     <div class="card tile" id="tile-v1">
-      <div class="lbl"><i class="sw" data-draw="sw3"></i>Framework v0.1 (รุ่นแรก)</div>
-      <div class="num"><span data-draw="t_v1" data-source="summary" data-field="v1_per_edit" data-row="0" class="dash-skeleton">—</span></div>
+      <div class="lbl"><i class="sw" data-draw="sw3"></i>Framework v0.2</div>
+      <div class="num"><span data-draw="t_v2" data-source="summary" data-field="v2_per_edit" data-row="0" class="dash-skeleton">—</span></div>
       <div class="unit">token ต่อการแก้ 1 ครั้ง</div>
     </div>
   </section>
 
   <section class="card" id="cumulative-card" data-embeddable>
     <h2>Token สะสม ตั้งแต่สร้างจนแก้ครบ 5 รอบ (รวม 5 เคส)</h2>
-    <p class="sub">เส้นที่ชันคือวิธีที่ยิ่งแก้ยิ่งแพง v0.2 แทบไม่เพิ่มหลังสร้างเสร็จ</p>
+    <p class="sub">เส้นที่ชันคือวิธีที่ยิ่งแก้ยิ่งแพง v0.3 แทบไม่เพิ่มหลังสร้างเสร็จ ลองกดดูแบบค่าใช้จ่ายเทียบเท่า</p>
     <div class="seg" role="group" aria-label="หน่วยที่แสดง">
       <button type="button" data-metric="tokens" aria-pressed="true">จำนวน token</button>
       <button type="button" data-metric="cost" aria-pressed="false">ค่าใช้จ่ายเทียบเท่า</button>
     </div>
     <div class="legend">
-      <span><i class="sw" data-draw="sw0"></i>Framework v0.2</span>
+      <span><i class="sw" data-draw="sw0"></i>Framework v0.3</span>
       <span><i class="sw" data-draw="sw1"></i>แชท สร้างใหม่ทุกรอบ</span>
       <span><i class="sw" data-draw="sw2"></i>Agent แก้ไฟล์</span>
-      <span><i class="sw" data-draw="sw3"></i>Framework v0.1</span>
+      <span><i class="sw" data-draw="sw3"></i>Framework v0.2</span>
     </div>
     <div class="chart" data-draw="cumulative" data-source="cumulative"></div>
   </section>
@@ -90,12 +92,12 @@
   <div class="two">
     <section class="card" id="by-case-card" data-embeddable>
       <h2>Token รวมต่อเคส (สร้าง + แก้ 5 รอบ)</h2>
-      <p class="sub">v0.2 น้อยที่สุดทุกเคส ยิ่งสไลด์เยอะ ยิ่งต่างมาก</p>
+      <p class="sub">v0.3 น้อยที่สุดทุกเคส ยิ่งสไลด์เยอะ ยิ่งต่างมาก</p>
       <div class="legend">
-        <span><i class="sw" data-draw="sw0"></i>v0.2</span>
+        <span><i class="sw" data-draw="sw0"></i>v0.3</span>
         <span><i class="sw" data-draw="sw1"></i>แชท</span>
         <span><i class="sw" data-draw="sw2"></i>Agent</span>
-        <span><i class="sw" data-draw="sw3"></i>v0.1</span>
+        <span><i class="sw" data-draw="sw3"></i>v0.2</span>
       </div>
       <div class="chart" data-draw="bycase" data-source="by_case"></div>
     </section>
@@ -145,14 +147,16 @@
       <li>ทุกครั้งที่เรียก AI จะส่งบริบททั้งหมดซ้ำ จึงนับ input ทุกครั้ง ส่วน "ค่าใช้จ่ายเทียบเท่า" คิด input ที่ซ้ำจากครั้งก่อนเป็น 0.1 เท่า (prompt cache) และ output เป็น 5 เท่า</li>
       <li>แชท: ส่ง brief และ reference แล้วให้เขียนโค้ด python-pptx ทั้งชุด ทุกการแก้ให้เขียนใหม่ทั้งชุดในบทสนทนาเดิม · Agent: Claude Code ไม่มี framework เขียนสคริปต์ครั้งเดียว แก้เฉพาะบรรทัดที่เปลี่ยน และเปิด session ใหม่ตอนแก้</li>
       <li>v0.1 แพ้ตอนแก้งาน เพราะส่งต่อให้ subagent ทุกครั้ง และ session หลักสะสมบริบทตั้งแต่ตอนสร้าง v0.2 จึงเพิ่มคำสั่ง <code>pmo set</code> ที่แก้ตรงจุดได้ในคำสั่งเดียวโดยไม่ต้องเปิดไฟล์ ลด wizard เหลือ 3 ขั้น และให้แก้งานใน session ใหม่ได้ เพราะทุกอย่างอยู่ในไฟล์</li>
+      <li>v0.3 ลดตอนสร้าง: wizard ถามรวดเดียวในฟอร์มเดียว, สรุปไฟล์ข้อมูล (CSV) ด้วยสคริปต์ <code>pmo digest</code> แทนให้ AI อ่านทุกแถว, PM เขียนสไลด์เองไม่ต้องส่งต่อ writer และไม่ต้องเขียน outline ซ้ำ เพิ่ม <code>pmo find</code> หาตำแหน่งจากข้อความ และ <code>pmo undo</code> ย้อนการแก้</li>
       <li>ยังไม่ได้วัดกับ API จริง ทำได้เมื่อรันบนเครื่องที่ login Claude Code แล้ว</li>
     </ul>
   </details>
 </div>
 
 <script>
-  const ORDER = ['framework-v0.2', 'chat', 'agent', 'framework'];
-  const LABEL = {'framework-v0.2': 'Framework v0.2', chat: 'แชท สร้างใหม่ทุกรอบ', agent: 'Agent แก้ไฟล์', framework: 'Framework v0.1'};
+  const ORDER = ['framework-v0.3', 'chat', 'agent', 'framework-v0.2'];
+  const ALL = ['framework-v0.3', 'chat', 'agent', 'framework-v0.2', 'framework'];
+  const LABEL = {'framework-v0.3': 'Framework v0.3', 'framework-v0.2': 'Framework v0.2', chat: 'แชท สร้างใหม่ทุกรอบ', agent: 'Agent แก้ไฟล์', framework: 'Framework v0.1'};
   const CASE = {'1-sales-review': 'ยอดขาย 7 หน้า', '2-annual-report': 'รายงานปี 12 หน้า', '3-training': 'อบรม 20 หน้า', '4-startup-pitch': 'Pitch 10 หน้า', '5-survey-data': 'ผลสำรวจ 8 หน้า'};
   const STEP = ['สร้าง', 'แก้ 1', 'แก้ 2', 'แก้ 3', 'แก้ 4', 'แก้ 5'];
   window.TK = {ORDER, LABEL, CASE, STEP, metric: 'tokens'};
@@ -163,13 +167,15 @@
     inputs: ['runs'],
     fn: (runs) => {
       const per = {};
-      for (const ap of ['framework-v0.2', 'chat', 'agent', 'framework']) {
+      for (const ap of ['framework-v0.3', 'chat', 'agent', 'framework-v0.2', 'framework']) {
         const rows = runs.filter((r) => r.approach === ap && r.step !== 'create');
         per[ap] = Math.round(d3.sum(rows, (r) => +r.tokens) / rows.length);
       }
+      const createCost = (ap) => d3.sum(runs.filter((r) => r.approach === ap && r.step === 'create'), (r) => +r.cost);
       return [{
-        v2_per_edit: per['framework-v0.2'], chat_per_edit: per.chat, agent_per_edit: per.agent, v1_per_edit: per.framework,
-        saving_vs_chat_pct: Math.round((1 - per['framework-v0.2'] / per.chat) * 100),
+        v3_per_edit: per['framework-v0.3'], v2_per_edit: per['framework-v0.2'], chat_per_edit: per.chat, agent_per_edit: per.agent, v1_per_edit: per.framework,
+        saving_vs_chat_pct: Math.round((1 - per['framework-v0.3'] / per.chat) * 100),
+        create_saving_vs_chat_pct: Math.round((1 - createCost('framework-v0.3') / createCost('chat')) * 100),
       }];
     },
   });
@@ -180,7 +186,7 @@
     inputs: ['runs'],
     fn: (runs) => {
       const out = [];
-      for (const ap of ['framework-v0.2', 'chat', 'agent', 'framework']) {
+      for (const ap of ['framework-v0.3', 'chat', 'agent', 'framework-v0.2', 'framework']) {
         let t = 0, c = 0;
         for (let s = 0; s <= 5; s++) {
           const rows = runs.filter((r) => r.approach === ap && +r.step_order === s);
@@ -205,12 +211,12 @@
     title: 'สรุปแต่ละวิธี',
     description: 'รวม 5 เคส แยกตอนสร้างกับตอนแก้ 25 ครั้ง ทั้ง token, จำนวนครั้งที่เรียก AI และค่าใช้จ่ายเทียบเท่า',
     inputs: ['runs'],
-    fn: (runs) => ['framework-v0.2', 'chat', 'agent', 'framework'].map((ap) => {
+    fn: (runs) => ['framework-v0.3', 'chat', 'agent', 'framework-v0.2', 'framework'].map((ap) => {
       const mine = runs.filter((r) => r.approach === ap);
       const cr = mine.filter((r) => r.step === 'create'), ed = mine.filter((r) => r.step !== 'create');
       return {
         approach: ap,
-        label: {'framework-v0.2': 'Framework v0.2', chat: 'แชท สร้างใหม่ทุกรอบ', agent: 'Agent แก้ไฟล์', framework: 'Framework v0.1'}[ap],
+        label: {'framework-v0.3': 'Framework v0.3', 'framework-v0.2': 'Framework v0.2', chat: 'แชท สร้างใหม่ทุกรอบ', agent: 'Agent แก้ไฟล์', framework: 'Framework v0.1'}[ap],
         create_tokens: d3.sum(cr, (r) => +r.tokens), edit_tokens: d3.sum(ed, (r) => +r.tokens),
         calls: d3.sum(mine, (r) => +r.calls),
         create_cost: d3.sum(cr, (r) => +r.cost), edit_cost: d3.sum(ed, (r) => +r.cost),
@@ -222,13 +228,13 @@
     title: 'ค่าใช้จ่ายเมื่อบวก system prompt ต่อการเรียก',
     description: 'ค่าใช้จ่ายเทียบเท่า + จำนวนครั้งที่เรียก AI × prompt คงที่ × 0.1 (cache) ที่ 0, 3,000 และ 15,000 token',
     inputs: ['runs'],
-    fn: (runs) => ['framework-v0.2', 'chat', 'agent', 'framework'].map((ap) => {
+    fn: (runs) => ['framework-v0.3', 'chat', 'agent', 'framework-v0.2', 'framework'].map((ap) => {
       const mine = runs.filter((r) => r.approach === ap);
       const ed = mine.filter((r) => r.step !== 'create');
       const cost = d3.sum(mine, (r) => +r.cost), calls = d3.sum(mine, (r) => +r.calls);
       return {
         approach: ap,
-        label: {'framework-v0.2': 'Framework v0.2', chat: 'แชท สร้างใหม่ทุกรอบ', agent: 'Agent แก้ไฟล์', framework: 'Framework v0.1'}[ap],
+        label: {'framework-v0.3': 'Framework v0.3', 'framework-v0.2': 'Framework v0.2', chat: 'แชท สร้างใหม่ทุกรอบ', agent: 'Agent แก้ไฟล์', framework: 'Framework v0.1'}[ap],
         cost_0: Math.round(cost), cost_3k: Math.round(cost + calls * 3000 * 0.1), cost_15k: Math.round(cost + calls * 15000 * 0.1),
         edit_cost_15k: Math.round(d3.sum(ed, (r) => +r.cost) + d3.sum(ed, (r) => +r.calls) * 15000 * 0.1),
       };
@@ -247,13 +253,14 @@
       el.textContent = s.status === 'ok' && s.data[0] ? fmt(s.data[0][field]) : '—';
     });
   }
-  headline('v2edit', 'v2_per_edit');
+  headline('v3edit', 'v3_per_edit');
+  headline('savecreate', 'create_saving_vs_chat_pct');
+  headline('t_v3', 'v3_per_edit');
   headline('chatedit', 'chat_per_edit');
   headline('savechat', 'saving_vs_chat_pct');
   headline('t_v2', 'v2_per_edit');
   headline('t_chat', 'chat_per_edit');
   headline('t_agent', 'agent_per_edit');
-  headline('t_v1', 'v1_per_edit');
   [0, 1, 2, 3].forEach((i) => dash.draw('sw' + i, (el) => { el.style.background = dash.colors[i]; }));
 
   document.querySelectorAll('.tk .seg button').forEach((b) => {
@@ -288,7 +295,7 @@
     const key = window.TK.metric;
     const W = el.clientWidth || 600, H = 300, m = {t: 12, r: 108, b: 28, l: 52};
     const x = d3.scalePoint().domain(d3.range(6)).range([m.l, W - m.r]);
-    const y = d3.scaleLinear().domain([0, d3.max(res.data, (d) => d[key])]).nice().range([H - m.b, m.t]);
+    const y = d3.scaleLinear().domain([0, d3.max(res.data.filter((d) => ORDER.includes(d.approach)), (d) => d[key])]).nice().range([H - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
       .attr('role', 'img').attr('aria-label', 'token สะสมตั้งแต่สร้างถึงแก้รอบที่ 5 ของแต่ละวิธี');
     svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line')
@@ -302,7 +309,7 @@
       svg.append('g').selectAll('circle').data(s.pts).join('circle').attr('cx', (d) => x(d.step_order)).attr('cy', (d) => y(d[key])).attr('r', 4)
         .style('fill', dash.colors[s.i]).style('stroke', 'var(--color-panel)').attr('stroke-width', 2);
     }
-    const SHORT = {'framework-v0.2': 'v0.2', chat: 'แชท', agent: 'Agent', framework: 'v0.1'};
+    const SHORT = {'framework-v0.3': 'v0.3', 'framework-v0.2': 'v0.2', chat: 'แชท', agent: 'Agent', framework: 'v0.1'};
     const ends = series.map((s) => ({s, y: y(s.pts[5][key])})).sort((a, b) => a.y - b.y);
     for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 14) ends[k].y = ends[k - 1].y + 14;
     svg.append('g').selectAll('text').data(ends).join('text').attr('x', W - m.r + 8).attr('y', (d) => d.y).attr('dy', '0.35em')
@@ -339,14 +346,15 @@
     const W = el.clientWidth || 400, m = {t: 4, r: 52, b: 8, l: 104}, band = 64, H = m.t + m.b + band * cases.length;
     const y0 = d3.scaleBand().domain(cases).range([m.t, H - m.b]).paddingInner(0.25);
     const y1 = d3.scaleBand().domain(ORDER).range([0, y0.bandwidth()]).padding(0.15);
-    const x = d3.scaleLinear().domain([0, d3.max(res.data, (d) => d.tokens)]).nice().range([m.l, W - m.r]);
+    const shown = res.data.filter((d) => ORDER.includes(d.approach));
+    const x = d3.scaleLinear().domain([0, d3.max(shown, (d) => d.tokens)]).nice().range([m.l, W - m.r]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
       .attr('role', 'img').attr('aria-label', 'token รวมของแต่ละเคส แยกตามวิธี');
     svg.append('g').selectAll('text').data(cases).join('text').attr('x', m.l - 8).attr('y', (c) => y0(c) + y0.bandwidth() / 2)
       .attr('dy', '0.35em').attr('text-anchor', 'end').text((c) => CASE[c]);
     const tip = tipFor(el);
     const g = svg.append('g');
-    for (const d of res.data) {
+    for (const d of shown) {
       const i = ORDER.indexOf(d.approach);
       const yy = y0(d.case) + y1(d.approach), w = Math.max(2, x(d.tokens) - m.l);
       g.append('rect').attr('x', m.l).attr('y', yy).attr('width', w).attr('height', y1.bandwidth()).attr('rx', 2)

@@ -1,6 +1,6 @@
 ---
 name: writer
-description: Drafts slide YAML files in bulk from brief, facts and outline. Not for small edits (those use pmo set).
+description: Drafts slide YAML in bulk for very large decks (25+ slides) so the PM context stays small. Not for small edits (pmo set).
 tools: Read, Write, Bash
 model: sonnet
 ---

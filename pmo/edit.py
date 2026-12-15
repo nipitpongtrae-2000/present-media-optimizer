@@ -12,6 +12,9 @@ import yaml
 from . import theme as th
 from .deck import Deck
 
+import shutil
+import time
+
 PART = re.compile(r"([^.\[\]]+)|\[(\d+)\]")
 
 
@@ -33,6 +36,37 @@ def _log(deck, address, old, new):
         f.write(f"{dt.date.today()} | {address} | {_dump(old)[:80]} -> {_dump(new)[:80]}\n")
 
 
+def snapshot(deck: Deck, theme_name: str = None):
+    """Keep a copy of slides (and theme) before every change, so `pmo undo` can restore it."""
+    hist = deck.path / ".history" / f"{time.time_ns()}"
+    shutil.copytree(deck.path / "slides", hist / "slides")
+    name = theme_name or deck.theme_name
+    src = th.THEMES / name / "theme.json"
+    if src.exists():
+        (hist / "theme").mkdir()
+        shutil.copy(src, hist / "theme" / "theme.json")
+        (hist / "theme" / "name").write_text(name, encoding="utf-8")
+    snaps = sorted((deck.path / ".history").iterdir())
+    for old in snaps[:-20]:  # keep the last 20 steps
+        shutil.rmtree(old)
+
+
+def undo(deck: Deck) -> str:
+    hist = deck.path / ".history"
+    snaps = sorted(hist.iterdir()) if hist.exists() else []
+    if not snaps:
+        return "nothing to undo"
+    last = snaps[-1]
+    shutil.rmtree(deck.path / "slides")
+    shutil.copytree(last / "slides", deck.path / "slides")
+    if (last / "theme").exists():
+        name = (last / "theme" / "name").read_text(encoding="utf-8")
+        shutil.copy(last / "theme" / "theme.json", th.THEMES / name / "theme.json")
+    shutil.rmtree(last)
+    _log(deck, "undo", None, None)
+    return "undone last change"
+
+
 def get(deck: Deck, address: str):
     sid, path = parse(address)
     node = deck.slide(sid)
@@ -44,6 +78,7 @@ def get(deck: Deck, address: str):
 def set_(deck: Deck, address: str, raw: str):
     sid, path = parse(address)
     value = yaml.safe_load(raw) if raw.strip() else ""
+    snapshot(deck)
     f = deck.path / "slides" / f"{sid}.yaml"
     if not path:
         old = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else None
@@ -68,6 +103,7 @@ def set_(deck: Deck, address: str, raw: str):
 def insert(deck: Deck, after: str, raw: str):
     """Insert a new slide after `after` (e.g. S07) and renumber the ones behind it."""
     pos = int(after.upper().lstrip("S"))
+    snapshot(deck)
     files = deck.slide_files()
     for f in reversed(files):
         n = int(f.stem[1:])
@@ -82,6 +118,7 @@ def insert(deck: Deck, after: str, raw: str):
 
 def delete(deck: Deck, sid: str):
     sid, _ = parse(sid)
+    snapshot(deck)
     f = deck.path / "slides" / f"{sid}.yaml"
     f.unlink()
     pos = int(sid[1:])
@@ -92,8 +129,10 @@ def delete(deck: Deck, sid: str):
     _log(deck, f"{sid} (deleted)", None, None)
 
 
-def theme_set(name: str, key: str, raw: str):
+def theme_set(name: str, key: str, raw: str, deck: Deck = None):
     """key like colors.primary or fonts.heading or sizes.body"""
+    if deck:
+        snapshot(deck, name)
     path = th.THEMES / name / "theme.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     node = data

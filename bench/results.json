@@ -599,6 +599,87 @@
    "case": "1-sales-review"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 706,
+   "cached": 0,
+   "output": 40,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 845,
+   "cached": 746,
+   "output": 140,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 987,
+   "cached": 985,
+   "output": 40,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1100,
+   "cached": 1027,
+   "output": 193,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1296,
+   "cached": 1293,
+   "output": 107,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1403,
+   "cached": 1403,
+   "output": 40,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1726,
+   "cached": 1443,
+   "output": 507,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2237,
+   "cached": 2233,
+   "output": 40,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2283,
+   "cached": 2277,
+   "output": 18,
+   "case": "1-sales-review"
+  },
+  {
    "approach": "framework",
    "phase": "edit1",
    "role": "pm",
@@ -734,6 +815,24 @@
    "case": "1-sales-review"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit1",
+   "role": "pm",
+   "input": 575,
+   "cached": 0,
+   "output": 35,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit1",
+   "role": "pm",
+   "input": 619,
+   "cached": 610,
+   "output": 30,
+   "case": "1-sales-review"
+  },
+  {
    "approach": "framework",
    "phase": "edit2",
    "role": "pm",
@@ -856,6 +955,24 @@
    "role": "pm",
    "input": 823,
    "cached": 815,
+   "output": 16,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit2",
+   "role": "pm",
+   "input": 661,
+   "cached": 649,
+   "output": 26,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit2",
+   "role": "pm",
+   "input": 695,
+   "cached": 687,
    "output": 16,
    "case": "1-sales-review"
   },
@@ -986,6 +1103,24 @@
    "case": "1-sales-review"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit3",
+   "role": "pm",
+   "input": 723,
+   "cached": 711,
+   "output": 21,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit3",
+   "role": "pm",
+   "input": 753,
+   "cached": 744,
+   "output": 16,
+   "case": "1-sales-review"
+  },
+  {
    "approach": "framework",
    "phase": "edit4",
    "role": "pm",
@@ -1112,6 +1247,24 @@
    "case": "1-sales-review"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit4",
+   "role": "pm",
+   "input": 785,
+   "cached": 769,
+   "output": 28,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit4",
+   "role": "pm",
+   "input": 832,
+   "cached": 813,
+   "output": 20,
+   "case": "1-sales-review"
+  },
+  {
    "approach": "framework",
    "phase": "edit5",
    "role": "pm",
@@ -1234,6 +1387,24 @@
    "role": "pm",
    "input": 1068,
    "cached": 1061,
+   "output": 19,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit5",
+   "role": "pm",
+   "input": 867,
+   "cached": 852,
+   "output": 66,
+   "case": "1-sales-review"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit5",
+   "role": "pm",
+   "input": 940,
+   "cached": 933,
    "output": 19,
    "case": "1-sales-review"
   },
@@ -1715,6 +1886,132 @@
    "case": "2-annual-report"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 706,
+   "cached": 0,
+   "output": 40,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 797,
+   "cached": 746,
+   "output": 92,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 891,
+   "cached": 889,
+   "output": 40,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1073,
+   "cached": 931,
+   "output": 40,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "researcher",
+   "input": 727,
+   "cached": 0,
+   "output": 40,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "researcher",
+   "input": 5268,
+   "cached": 767,
+   "output": 354,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "researcher",
+   "input": 5625,
+   "cached": 5622,
+   "output": 6,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1123,
+   "cached": 1113,
+   "output": 40,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1517,
+   "cached": 1163,
+   "output": 173,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1690,
+   "cached": 1690,
+   "output": 40,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2013,
+   "cached": 1730,
+   "output": 629,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2646,
+   "cached": 2642,
+   "output": 104,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2754,
+   "cached": 2750,
+   "output": 40,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2800,
+   "cached": 2794,
+   "output": 18,
+   "case": "2-annual-report"
+  },
+  {
    "approach": "framework",
    "phase": "edit1",
    "role": "pm",
@@ -1850,6 +2147,24 @@
    "case": "2-annual-report"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit1",
+   "role": "pm",
+   "input": 575,
+   "cached": 0,
+   "output": 36,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit1",
+   "role": "pm",
+   "input": 620,
+   "cached": 611,
+   "output": 30,
+   "case": "2-annual-report"
+  },
+  {
    "approach": "framework",
    "phase": "edit2",
    "role": "pm",
@@ -1972,6 +2287,24 @@
    "role": "pm",
    "input": 825,
    "cached": 817,
+   "output": 16,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit2",
+   "role": "pm",
+   "input": 662,
+   "cached": 650,
+   "output": 27,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit2",
+   "role": "pm",
+   "input": 697,
+   "cached": 689,
    "output": 16,
    "case": "2-annual-report"
   },
@@ -2102,6 +2435,24 @@
    "case": "2-annual-report"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit3",
+   "role": "pm",
+   "input": 725,
+   "cached": 713,
+   "output": 21,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit3",
+   "role": "pm",
+   "input": 755,
+   "cached": 746,
+   "output": 16,
+   "case": "2-annual-report"
+  },
+  {
    "approach": "framework",
    "phase": "edit4",
    "role": "pm",
@@ -2228,6 +2579,24 @@
    "case": "2-annual-report"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit4",
+   "role": "pm",
+   "input": 787,
+   "cached": 771,
+   "output": 28,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit4",
+   "role": "pm",
+   "input": 834,
+   "cached": 815,
+   "output": 20,
+   "case": "2-annual-report"
+  },
+  {
    "approach": "framework",
    "phase": "edit5",
    "role": "pm",
@@ -2350,6 +2719,24 @@
    "role": "pm",
    "input": 1070,
    "cached": 1063,
+   "output": 19,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit5",
+   "role": "pm",
+   "input": 869,
+   "cached": 854,
+   "output": 66,
+   "case": "2-annual-report"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit5",
+   "role": "pm",
+   "input": 942,
+   "cached": 935,
    "output": 19,
    "case": "2-annual-report"
   },
@@ -2867,6 +3254,123 @@
    "case": "3-training"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 706,
+   "cached": 0,
+   "output": 40,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 800,
+   "cached": 746,
+   "output": 94,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 896,
+   "cached": 894,
+   "output": 40,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "researcher",
+   "input": 727,
+   "cached": 0,
+   "output": 40,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "researcher",
+   "input": 7749,
+   "cached": 767,
+   "output": 129,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "researcher",
+   "input": 7881,
+   "cached": 7878,
+   "output": 6,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 946,
+   "cached": 936,
+   "output": 40,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1115,
+   "cached": 986,
+   "output": 321,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1436,
+   "cached": 1436,
+   "output": 40,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1759,
+   "cached": 1476,
+   "output": 614,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2377,
+   "cached": 2373,
+   "output": 700,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 3081,
+   "cached": 3077,
+   "output": 40,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 3127,
+   "cached": 3121,
+   "output": 16,
+   "case": "3-training"
+  },
+  {
    "approach": "framework",
    "phase": "edit1",
    "role": "pm",
@@ -3002,6 +3506,24 @@
    "case": "3-training"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit1",
+   "role": "pm",
+   "input": 575,
+   "cached": 0,
+   "output": 34,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit1",
+   "role": "pm",
+   "input": 618,
+   "cached": 609,
+   "output": 30,
+   "case": "3-training"
+  },
+  {
    "approach": "framework",
    "phase": "edit2",
    "role": "pm",
@@ -3124,6 +3646,24 @@
    "role": "pm",
    "input": 817,
    "cached": 809,
+   "output": 16,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit2",
+   "role": "pm",
+   "input": 660,
+   "cached": 648,
+   "output": 21,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit2",
+   "role": "pm",
+   "input": 689,
+   "cached": 681,
    "output": 16,
    "case": "3-training"
   },
@@ -3254,6 +3794,24 @@
    "case": "3-training"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit3",
+   "role": "pm",
+   "input": 718,
+   "cached": 705,
+   "output": 58,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit3",
+   "role": "pm",
+   "input": 782,
+   "cached": 776,
+   "output": 17,
+   "case": "3-training"
+  },
+  {
    "approach": "framework",
    "phase": "edit4",
    "role": "pm",
@@ -3380,6 +3938,24 @@
    "case": "3-training"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit4",
+   "role": "pm",
+   "input": 815,
+   "cached": 799,
+   "output": 27,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit4",
+   "role": "pm",
+   "input": 859,
+   "cached": 842,
+   "output": 20,
+   "case": "3-training"
+  },
+  {
    "approach": "framework",
    "phase": "edit5",
    "role": "pm",
@@ -3502,6 +4078,24 @@
    "role": "pm",
    "input": 1094,
    "cached": 1087,
+   "output": 19,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit5",
+   "role": "pm",
+   "input": 894,
+   "cached": 879,
+   "output": 65,
+   "case": "3-training"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit5",
+   "role": "pm",
+   "input": 966,
+   "cached": 959,
    "output": 19,
    "case": "3-training"
   },
@@ -3938,6 +4532,114 @@
    "case": "4-startup-pitch"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 706,
+   "cached": 0,
+   "output": 40,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 791,
+   "cached": 746,
+   "output": 85,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 878,
+   "cached": 876,
+   "output": 40,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "researcher",
+   "input": 727,
+   "cached": 0,
+   "output": 40,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "researcher",
+   "input": 5494,
+   "cached": 767,
+   "output": 222,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "researcher",
+   "input": 5719,
+   "cached": 5716,
+   "output": 6,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 928,
+   "cached": 918,
+   "output": 40,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1190,
+   "cached": 968,
+   "output": 131,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1321,
+   "cached": 1321,
+   "output": 40,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1644,
+   "cached": 1361,
+   "output": 548,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2196,
+   "cached": 2192,
+   "output": 40,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2242,
+   "cached": 2236,
+   "output": 18,
+   "case": "4-startup-pitch"
+  },
+  {
    "approach": "framework",
    "phase": "edit1",
    "role": "pm",
@@ -4073,6 +4775,24 @@
    "case": "4-startup-pitch"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit1",
+   "role": "pm",
+   "input": 575,
+   "cached": 0,
+   "output": 36,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit1",
+   "role": "pm",
+   "input": 620,
+   "cached": 611,
+   "output": 30,
+   "case": "4-startup-pitch"
+  },
+  {
    "approach": "framework",
    "phase": "edit2",
    "role": "pm",
@@ -4195,6 +4915,24 @@
    "role": "pm",
    "input": 825,
    "cached": 817,
+   "output": 16,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit2",
+   "role": "pm",
+   "input": 662,
+   "cached": 650,
+   "output": 27,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit2",
+   "role": "pm",
+   "input": 697,
+   "cached": 689,
    "output": 16,
    "case": "4-startup-pitch"
   },
@@ -4325,6 +5063,24 @@
    "case": "4-startup-pitch"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit3",
+   "role": "pm",
+   "input": 725,
+   "cached": 713,
+   "output": 21,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit3",
+   "role": "pm",
+   "input": 755,
+   "cached": 746,
+   "output": 16,
+   "case": "4-startup-pitch"
+  },
+  {
    "approach": "framework",
    "phase": "edit4",
    "role": "pm",
@@ -4451,6 +5207,24 @@
    "case": "4-startup-pitch"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit4",
+   "role": "pm",
+   "input": 787,
+   "cached": 771,
+   "output": 28,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit4",
+   "role": "pm",
+   "input": 834,
+   "cached": 815,
+   "output": 20,
+   "case": "4-startup-pitch"
+  },
+  {
    "approach": "framework",
    "phase": "edit5",
    "role": "pm",
@@ -4573,6 +5347,24 @@
    "role": "pm",
    "input": 1070,
    "cached": 1063,
+   "output": 19,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit5",
+   "role": "pm",
+   "input": 869,
+   "cached": 854,
+   "output": 66,
+   "case": "4-startup-pitch"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit5",
+   "role": "pm",
+   "input": 942,
+   "cached": 935,
    "output": 19,
    "case": "4-startup-pitch"
   },
@@ -5009,6 +5801,87 @@
    "case": "5-survey-data"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 706,
+   "cached": 0,
+   "output": 40,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 796,
+   "cached": 746,
+   "output": 91,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 889,
+   "cached": 887,
+   "output": 40,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1600,
+   "cached": 929,
+   "output": 117,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1720,
+   "cached": 1717,
+   "output": 104,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 1824,
+   "cached": 1824,
+   "output": 40,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2147,
+   "cached": 1864,
+   "output": 459,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2610,
+   "cached": 2606,
+   "output": 40,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "create",
+   "role": "pm",
+   "input": 2656,
+   "cached": 2650,
+   "output": 17,
+   "case": "5-survey-data"
+  },
+  {
    "approach": "framework",
    "phase": "edit1",
    "role": "pm",
@@ -5144,6 +6017,24 @@
    "case": "5-survey-data"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit1",
+   "role": "pm",
+   "input": 575,
+   "cached": 0,
+   "output": 35,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit1",
+   "role": "pm",
+   "input": 619,
+   "cached": 610,
+   "output": 30,
+   "case": "5-survey-data"
+  },
+  {
    "approach": "framework",
    "phase": "edit2",
    "role": "pm",
@@ -5266,6 +6157,24 @@
    "role": "pm",
    "input": 823,
    "cached": 815,
+   "output": 16,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit2",
+   "role": "pm",
+   "input": 661,
+   "cached": 649,
+   "output": 26,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit2",
+   "role": "pm",
+   "input": 695,
+   "cached": 687,
    "output": 16,
    "case": "5-survey-data"
   },
@@ -5396,6 +6305,24 @@
    "case": "5-survey-data"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit3",
+   "role": "pm",
+   "input": 723,
+   "cached": 711,
+   "output": 20,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit3",
+   "role": "pm",
+   "input": 752,
+   "cached": 743,
+   "output": 16,
+   "case": "5-survey-data"
+  },
+  {
    "approach": "framework",
    "phase": "edit4",
    "role": "pm",
@@ -5522,6 +6449,24 @@
    "case": "5-survey-data"
   },
   {
+   "approach": "framework-v0.3",
+   "phase": "edit4",
+   "role": "pm",
+   "input": 784,
+   "cached": 768,
+   "output": 27,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit4",
+   "role": "pm",
+   "input": 829,
+   "cached": 811,
+   "output": 20,
+   "case": "5-survey-data"
+  },
+  {
    "approach": "framework",
    "phase": "edit5",
    "role": "pm",
@@ -5644,6 +6589,24 @@
    "role": "pm",
    "input": 1065,
    "cached": 1058,
+   "output": 19,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit5",
+   "role": "pm",
+   "input": 864,
+   "cached": 849,
+   "output": 66,
+   "case": "5-survey-data"
+  },
+  {
+   "approach": "framework-v0.3",
+   "phase": "edit5",
+   "role": "pm",
+   "input": 937,
+   "cached": 930,
    "output": 19,
    "case": "5-survey-data"
   }

@@ -34,6 +34,9 @@ python -m pmo theme-set default colors.primary 047857 --deck example
 ```
 ทุกคำสั่ง build ใหม่ ตรวจเฉพาะหน้าที่แก้ และเขียน CHANGELOG.md ให้เอง
 
+ค้นหาตำแหน่งจากข้อความ: `python -m pmo find example "หน้าร้าน"` · ย้อนการแก้ล่าสุด: `python -m pmo undo example`
+สรุปไฟล์ข้อมูลด้วยสคริปต์ (ไม่ต้องให้ AI อ่านทุกแถว): `python -m pmo digest example`
+
 ## แก้งานผ่าน Claude
 ```
 /edit example S04.left.bullets[1] เปลี่ยนเป็น "ทั้งปี 700 ล้านบาท เติบโตสูงสุด"
@@ -60,5 +63,5 @@ cover, section, bullets, two-col, image, chart (bar/column/line/pie), table, big
 ## ผลทดสอบ token (`bench/`)
 - `python bench/cases.py` สร้าง 5 เคสตัวอย่าง (ข้อมูลจำลอง)
 - `python bench/sim.py` จำลองการสร้าง + แก้ 5 รอบ เทียบ 4 วิธี (framework v0.2, v0.1, แชทสร้างใหม่ทุกรอบ, agent แก้สคริปต์) ได้ `bench/results.json` และ `bench/token_runs.csv`
-- ผลโดยย่อ: ตอนแก้ v0.2 ใช้ ~1,800 token/ครั้ง เทียบกับ ~14,800 (แชท) และ ~9,800 (agent) ส่วนตอนสร้างยังใช้มากกว่าแชท
+- ผลโดยย่อ (v0.3): ตอนแก้ใช้ ~1,550 token/ครั้ง เทียบกับ ~14,800 (แชท) และ ~9,800 (agent); ตอนสร้าง ค่าใช้จ่ายเทียบเท่าต่ำกว่าแชท ~19% และใช้ token น้อยที่สุดในทุกเคส (สร้าง+แก้ 5 รอบ)
 - ตัวเลขเป็นค่าประมาณจากจำนวนตัวอักษร (ไทย 2 ตัว/token อื่นๆ 3.5 ตัว/token) ยังไม่ได้วัดจาก API จริง
