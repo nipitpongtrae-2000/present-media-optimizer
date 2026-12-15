@@ -25,7 +25,16 @@ claude            # เปิด Claude Code ในโฟลเดอร์น�
 /new-deck         # wizard ถามทีละข้อ: เป้าหมาย ผู้ฟัง reference ข้อมูล theme
 ```
 
-## แก้งาน
+## แก้งาน (v0.2: คำสั่งเดียว ไม่ต้องเปิดไฟล์)
+```bash
+python -m pmo set example "S04.left.bullets[1]" "ทั้งปี 700 ล้านบาท โตสูงสุด"
+python -m pmo set example S03.chart.type line
+python -m pmo insert example S06 "{layout: bullets, title: สรุป, bullets: [ก, ข]}"
+python -m pmo theme-set default colors.primary 047857 --deck example
+```
+ทุกคำสั่ง build ใหม่ ตรวจเฉพาะหน้าที่แก้ และเขียน CHANGELOG.md ให้เอง
+
+## แก้งานผ่าน Claude
 ```
 /edit example S04.left.bullets[1] เปลี่ยนเป็น "ทั้งปี 700 ล้านบาท เติบโตสูงสุด"
 ```
@@ -47,3 +56,9 @@ claude            # เปิด Claude Code ในโฟลเดอร์น�
 cover, section, bullets, two-col, image, chart (bar/column/line/pie), table, big-number, quote, closing
 
 ดูตัวอย่างครบทุกส่วนได้ที่ `decks/example/`
+
+## ผลทดสอบ token (`bench/`)
+- `python bench/cases.py` สร้าง 5 เคสตัวอย่าง (ข้อมูลจำลอง)
+- `python bench/sim.py` จำลองการสร้าง + แก้ 5 รอบ เทียบ 4 วิธี (framework v0.2, v0.1, แชทสร้างใหม่ทุกรอบ, agent แก้สคริปต์) ได้ `bench/results.json` และ `bench/token_runs.csv`
+- ผลโดยย่อ: ตอนแก้ v0.2 ใช้ ~1,800 token/ครั้ง เทียบกับ ~14,800 (แชท) และ ~9,800 (agent) ส่วนตอนสร้างยังใช้มากกว่าแชท
+- ตัวเลขเป็นค่าประมาณจากจำนวนตัวอักษร (ไทย 2 ตัว/token อื่นๆ 3.5 ตัว/token) ยังไม่ได้วัดจาก API จริง

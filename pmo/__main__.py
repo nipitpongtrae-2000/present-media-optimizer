@@ -92,6 +92,58 @@ def cmd_preview(a):
             print(target.with_suffix(".png").relative_to(ROOT))
 
 
+def _after_edit(deck, sids):
+    """Rebuild and check only what changed; print two short lines."""
+    from .check import run
+    from .render import build
+
+    build(deck)
+    report = run(deck, set(sids) if sids else None)
+    print("check: " + ("OK" if not report else " | ".join(report)))
+
+
+def cmd_set(a):
+    from .edit import set_
+
+    deck = Deck(a.deck)
+    sid = set_(deck, a.address, a.value)
+    print(f"{a.address} updated")
+    _after_edit(deck, [sid])
+
+
+def cmd_get(a):
+    from .edit import _dump, get
+
+    print(_dump(get(Deck(a.deck), a.address)))
+
+
+def cmd_insert(a):
+    from .edit import insert
+
+    deck = Deck(a.deck)
+    sid = insert(deck, a.after, a.value)
+    print(f"{sid} inserted")
+    _after_edit(deck, [sid])
+
+
+def cmd_delete(a):
+    from .edit import delete
+
+    deck = Deck(a.deck)
+    delete(deck, a.sid)
+    print(f"{a.sid} deleted")
+    _after_edit(deck, [])
+
+
+def cmd_theme_set(a):
+    from .edit import theme_set
+
+    old = theme_set(a.theme, a.key, a.value)
+    print(f"{a.theme}.{a.key}: {old} -> {a.value}")
+    if a.deck:
+        _after_edit(Deck(a.deck), [])
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="pmo", description="Present Media Optimizer")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -103,6 +155,11 @@ def main(argv=None):
     s = sub.add_parser("themes", help="list themes"); s.set_defaults(f=cmd_themes)
     s = sub.add_parser("import-theme", help="theme from a .pptx"); s.add_argument("file"); s.add_argument("name"); s.set_defaults(f=cmd_import)
     s = sub.add_parser("preview", help="PNG per slide (needs LibreOffice)"); s.add_argument("deck"); s.add_argument("slides", nargs="*"); s.set_defaults(f=cmd_preview)
+    s = sub.add_parser("set", help="edit one element: set <deck> S03.bullets[2] 'text'"); s.add_argument("deck"); s.add_argument("address"); s.add_argument("value"); s.set_defaults(f=cmd_set)
+    s = sub.add_parser("get", help="print one element"); s.add_argument("deck"); s.add_argument("address"); s.set_defaults(f=cmd_get)
+    s = sub.add_parser("insert", help="insert slide: insert <deck> S07 '{layout: bullets, ...}'"); s.add_argument("deck"); s.add_argument("after"); s.add_argument("value"); s.set_defaults(f=cmd_insert)
+    s = sub.add_parser("delete", help="delete a slide and renumber"); s.add_argument("deck"); s.add_argument("sid"); s.set_defaults(f=cmd_delete)
+    s = sub.add_parser("theme-set", help="theme-set <theme> colors.primary 047857 [--deck d]"); s.add_argument("theme"); s.add_argument("key"); s.add_argument("value"); s.add_argument("--deck"); s.set_defaults(f=cmd_theme_set)
     a = p.parse_args(argv)
     a.f(a)
 

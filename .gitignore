@@ -2,3 +2,4 @@ decks/*/build/
 __pycache__/
 *.pyc
 .venv/
+bench/cases/*/build/

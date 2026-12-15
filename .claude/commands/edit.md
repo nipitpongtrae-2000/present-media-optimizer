@@ -1,13 +1,12 @@
 ---
-description: Precise edit of one slide element, then rebuild and check only that slide
-argument-hint: <deck> <Sxx.element> <what to change>
+description: Precise edit with one pmo command, no file reads
+argument-hint: <deck> <what to change>
 ---
 Edit request: $ARGUMENTS
-
-1. Resolve the address. "S3 bullet 2" = `S03.bullets[2]`. If the owner described the slide
-   instead of giving an id, run `python -m pmo outline <deck>` to find it (do not open all slides).
-   If still ambiguous, ask one question with choices.
-2. Route: text -> `writer`; layout/color/font -> `designer`; new data -> `researcher` first.
-   Pass only: deck path, address, requested change.
-3. `python -m pmo build <deck>` then `python -m pmo check <deck> Sxx`.
-4. Reply in Thai in one or two lines: what changed (old -> new) and the check result.
+1. If the request names the element (e.g. "S3 bullet 2"), run ONE command right away:
+   text/number -> `pmo set <deck> S03.bullets[2] "..."` · chart -> `pmo set <deck> S03.chart.type line`
+   whole slide / new layout -> `pmo set <deck> S03 "{layout: ..., ...}"` (check fields: `pmo layouts <name>`)
+   new slide -> `pmo insert` · remove -> `pmo delete` · colour/font -> `pmo theme-set`
+2. If it does not, run `pmo outline <deck>` (or `pmo get`) once, then the command. Ask one question with choices only if still ambiguous.
+3. A new number must exist in facts.md; if check flags it, ask the owner for the source.
+4. Reply in Thai in one line: old -> new, and the check result.

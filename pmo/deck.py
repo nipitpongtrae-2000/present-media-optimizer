@@ -13,7 +13,7 @@ SID = re.compile(r"^S(\d{2,3})$")
 class Deck:
     def __init__(self, name_or_path: str):
         p = Path(name_or_path)
-        self.path = p if p.is_dir() else DECKS / name_or_path
+        self.path = (p if p.is_dir() else DECKS / name_or_path).resolve()
         if not self.path.is_dir():
             raise SystemExit(f"deck not found: {self.path}")
         self.name = self.path.name

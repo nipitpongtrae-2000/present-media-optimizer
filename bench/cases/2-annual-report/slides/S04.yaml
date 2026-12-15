@@ -1,0 +1,22 @@
+layout: chart
+title: รายได้รายไตรมาส
+chart:
+  type: column
+  categories:
+  - Q1
+  - Q2
+  - Q3
+  - Q4
+  series:
+    รายได้:
+    - 288
+    - 319
+    - 309
+    - 336
+    ต้นทุน:
+    - 203
+    - 210
+    - 208
+    - 233
+src:
+- T1

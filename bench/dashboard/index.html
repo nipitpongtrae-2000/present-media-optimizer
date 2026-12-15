@@ -1,0 +1,393 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .tk { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+  .tk h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .tk h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .tk .lead { font-size: var(--cds-font-size-body); margin: 0; max-width: 70ch; }
+  .tk .sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); }
+  .tk .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .tk .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+  .tk .tile .lbl { display: flex; align-items: center; gap: 6px; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .tk .tile .num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); }
+  .tk .tile .unit { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .tk .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+  .tk .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+  .tk .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .tk .chart { position: relative; min-height: 300px; }
+  .tk .chart svg { display: block; width: 100%; overflow: visible; }
+  .tk .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .tk .chart .grid line { stroke: var(--cds-chart-grid); }
+  .tk .chart .axis path, .tk .chart .axis line { stroke: var(--cds-chart-axis); }
+  .tk .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+  .tk .tip .muted { color: var(--cds-text-secondary); }
+  .tk .seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; margin-bottom: var(--cds-gap-sm); }
+  .tk .seg button { background: none; border: 0; padding: 4px 10px; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); cursor: pointer; }
+  .tk .seg button[aria-pressed="true"] { background: var(--color-bg); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .tk .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+  .tk .tw { overflow-x: auto; }
+  .tk table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .tk th, .tk td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+  .tk th:first-child, .tk td:first-child { text-align: left; }
+  .tk th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .tk .good { color: var(--color-ok); }
+  .tk details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .tk details li { margin-bottom: 4px; }
+  .tk .err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+</style>
+
+<div class="tk" lang="th">
+  <header id="top">
+    <h1>การใช้ token: framework ทำ presentation เทียบกับวิธีอื่น</h1>
+    <p class="lead" data-read lang="th">ตอนแก้งาน framework v0.2 ใช้ token เฉลี่ย
+      <b data-draw="v2edit" data-source="summary" data-field="v2_per_edit" data-row="0" class="dash-skeleton">—</b> ต่อครั้ง
+      เทียบกับ <b data-draw="chatedit" data-source="summary" data-field="chat_per_edit" data-row="0" class="dash-skeleton">—</b>
+      ของการสั่งแชทให้ทำสคริปต์ใหม่ทั้งชุด หรือน้อยกว่า
+      <b data-draw="savechat" data-source="summary" data-field="saving_vs_chat_pct" data-row="0" class="dash-skeleton">—</b>%
+      ส่วนตอนสร้างครั้งแรกยังใช้มากกว่าแชท เพราะมีหลายขั้นตอนกว่า</p>
+    <p class="sub">5 เคสตัวอย่าง (ข้อมูลจำลอง) · แต่ละเคสสร้าง 1 ครั้ง แล้วแก้ 5 รอบ · ตัวเลขเป็นค่าประมาณจากการนับตัวอักษร</p>
+  </header>
+
+  <section class="tiles" id="per-edit" data-source="summary">
+    <div class="card tile" id="tile-v2" data-embeddable>
+      <div class="lbl"><i class="sw" data-draw="sw0"></i>Framework v0.2</div>
+      <div class="num"><span data-draw="t_v2" data-source="summary" data-field="v2_per_edit" data-row="0" class="dash-skeleton">—</span></div>
+      <div class="unit">token ต่อการแก้ 1 ครั้ง (เฉลี่ย 25 ครั้ง)</div>
+    </div>
+    <div class="card tile" id="tile-chat">
+      <div class="lbl"><i class="sw" data-draw="sw1"></i>แชท สร้างสคริปต์ใหม่ทุกรอบ</div>
+      <div class="num"><span data-draw="t_chat" data-source="summary" data-field="chat_per_edit" data-row="0" class="dash-skeleton">—</span></div>
+      <div class="unit">token ต่อการแก้ 1 ครั้ง</div>
+    </div>
+    <div class="card tile" id="tile-agent">
+      <div class="lbl"><i class="sw" data-draw="sw2"></i>Agent แก้ไฟล์สคริปต์</div>
+      <div class="num"><span data-draw="t_agent" data-source="summary" data-field="agent_per_edit" data-row="0" class="dash-skeleton">—</span></div>
+      <div class="unit">token ต่อการแก้ 1 ครั้ง</div>
+    </div>
+    <div class="card tile" id="tile-v1">
+      <div class="lbl"><i class="sw" data-draw="sw3"></i>Framework v0.1 (รุ่นแรก)</div>
+      <div class="num"><span data-draw="t_v1" data-source="summary" data-field="v1_per_edit" data-row="0" class="dash-skeleton">—</span></div>
+      <div class="unit">token ต่อการแก้ 1 ครั้ง</div>
+    </div>
+  </section>
+
+  <section class="card" id="cumulative-card" data-embeddable>
+    <h2>Token สะสม ตั้งแต่สร้างจนแก้ครบ 5 รอบ (รวม 5 เคส)</h2>
+    <p class="sub">เส้นที่ชันคือวิธีที่ยิ่งแก้ยิ่งแพง v0.2 แทบไม่เพิ่มหลังสร้างเสร็จ</p>
+    <div class="seg" role="group" aria-label="หน่วยที่แสดง">
+      <button type="button" data-metric="tokens" aria-pressed="true">จำนวน token</button>
+      <button type="button" data-metric="cost" aria-pressed="false">ค่าใช้จ่ายเทียบเท่า</button>
+    </div>
+    <div class="legend">
+      <span><i class="sw" data-draw="sw0"></i>Framework v0.2</span>
+      <span><i class="sw" data-draw="sw1"></i>แชท สร้างใหม่ทุกรอบ</span>
+      <span><i class="sw" data-draw="sw2"></i>Agent แก้ไฟล์</span>
+      <span><i class="sw" data-draw="sw3"></i>Framework v0.1</span>
+    </div>
+    <div class="chart" data-draw="cumulative" data-source="cumulative"></div>
+  </section>
+
+  <div class="two">
+    <section class="card" id="by-case-card" data-embeddable>
+      <h2>Token รวมต่อเคส (สร้าง + แก้ 5 รอบ)</h2>
+      <p class="sub">v0.2 น้อยที่สุดทุกเคส ยิ่งสไลด์เยอะ ยิ่งต่างมาก</p>
+      <div class="legend">
+        <span><i class="sw" data-draw="sw0"></i>v0.2</span>
+        <span><i class="sw" data-draw="sw1"></i>แชท</span>
+        <span><i class="sw" data-draw="sw2"></i>Agent</span>
+        <span><i class="sw" data-draw="sw3"></i>v0.1</span>
+      </div>
+      <div class="chart" data-draw="bycase" data-source="by_case"></div>
+    </section>
+
+    <section class="card" id="totals-card" data-embeddable>
+      <h2>สรุปแต่ละวิธี (รวม 5 เคส)</h2>
+      <p class="sub">ค่าใช้จ่ายเทียบเท่า: input ใหม่ = 1, input ซ้ำที่ cache ได้ = 0.1, output = 5 ต่อ token</p>
+      <div class="tw">
+        <table data-source="totals" data-row-key="approach">
+          <thead><tr>
+            <th data-field="label">วิธี</th>
+            <th data-field="create_tokens">สร้าง</th>
+            <th data-field="edit_tokens">แก้ 25 ครั้ง</th>
+            <th data-field="calls">จำนวนครั้งที่เรียก AI</th>
+            <th data-field="create_cost">ค่าใช้จ่าย สร้าง</th>
+            <th data-field="edit_cost">ค่าใช้จ่าย แก้</th>
+          </tr></thead>
+          <tbody data-draw="totals"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" id="overhead-card" data-embeddable>
+    <h2>ถ้านับ system prompt ของเครื่องมือด้วย</h2>
+    <p class="sub">ทุกครั้งที่เรียก AI จะส่ง system prompt ของเครื่องมือไปด้วย (Claude Code ราว 10,000 ถึง 20,000 token แต่ cache ได้) วิธีที่เรียกหลายครั้งจะเสียเปรียบ ตารางนี้คือค่าใช้จ่ายเทียบเท่ารวม (สร้าง + แก้) เมื่อบวก prompt คงที่ต่อการเรียก 1 ครั้ง</p>
+    <div class="tw">
+      <table data-source="overhead" data-row-key="approach">
+        <thead><tr>
+          <th data-field="label">วิธี</th>
+          <th data-field="cost_0">ไม่นับ</th>
+          <th data-field="cost_3k">+3,000 ต่อครั้ง</th>
+          <th data-field="cost_15k">+15,000 ต่อครั้ง</th>
+          <th data-field="edit_cost_15k">เฉพาะตอนแก้ (+15,000)</th>
+        </tr></thead>
+        <tbody data-draw="overhead"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="method">
+    <summary>วิธีทดสอบ สมมติฐาน และสิ่งที่ได้เรียนรู้</summary>
+    <ul>
+      <li>5 เคส: สรุปยอดขาย 7 หน้า, รายงานประจำปี 12 หน้า, คู่มืออบรม 20 หน้า, pitch deck 10 หน้า (theme มืด), ผลสำรวจ 300 แถว 8 หน้า ข้อมูลทั้งหมดเป็นข้อมูลจำลอง</li>
+      <li>การแก้ 5 รอบต่อเคส: แก้ bullet, แก้หัวข้อ, เปลี่ยนแบบกราฟหรือ layout, เปลี่ยนสี theme, เพิ่มสไลด์ใหม่ ทุกการแก้ทำจริง build เป็น .pptx และผ่านตัวตรวจ ส่วนสคริปต์ของวิธีแชทและ agent ก็รันได้จริงและได้จำนวนหน้าเท่ากัน</li>
+      <li>นับ token จากข้อความที่ AI ต้องอ่านและเขียนจริงในแต่ละขั้น: ภาษาไทยประมาณ 2 ตัวอักษรต่อ token อย่างอื่น 3.5 ตัวอักษรต่อ token ตัวเลขจริงอาจคลาด ±30% แต่ใช้กฎเดียวกันทุกวิธี การเทียบกันจึงยังใช้ได้</li>
+      <li>ทุกครั้งที่เรียก AI จะส่งบริบททั้งหมดซ้ำ จึงนับ input ทุกครั้ง ส่วน "ค่าใช้จ่ายเทียบเท่า" คิด input ที่ซ้ำจากครั้งก่อนเป็น 0.1 เท่า (prompt cache) และ output เป็น 5 เท่า</li>
+      <li>แชท: ส่ง brief และ reference แล้วให้เขียนโค้ด python-pptx ทั้งชุด ทุกการแก้ให้เขียนใหม่ทั้งชุดในบทสนทนาเดิม · Agent: Claude Code ไม่มี framework เขียนสคริปต์ครั้งเดียว แก้เฉพาะบรรทัดที่เปลี่ยน และเปิด session ใหม่ตอนแก้</li>
+      <li>v0.1 แพ้ตอนแก้งาน เพราะส่งต่อให้ subagent ทุกครั้ง และ session หลักสะสมบริบทตั้งแต่ตอนสร้าง v0.2 จึงเพิ่มคำสั่ง <code>pmo set</code> ที่แก้ตรงจุดได้ในคำสั่งเดียวโดยไม่ต้องเปิดไฟล์ ลด wizard เหลือ 3 ขั้น และให้แก้งานใน session ใหม่ได้ เพราะทุกอย่างอยู่ในไฟล์</li>
+      <li>ยังไม่ได้วัดกับ API จริง ทำได้เมื่อรันบนเครื่องที่ login Claude Code แล้ว</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  const ORDER = ['framework-v0.2', 'chat', 'agent', 'framework'];
+  const LABEL = {'framework-v0.2': 'Framework v0.2', chat: 'แชท สร้างใหม่ทุกรอบ', agent: 'Agent แก้ไฟล์', framework: 'Framework v0.1'};
+  const CASE = {'1-sales-review': 'ยอดขาย 7 หน้า', '2-annual-report': 'รายงานปี 12 หน้า', '3-training': 'อบรม 20 หน้า', '4-startup-pitch': 'Pitch 10 หน้า', '5-survey-data': 'ผลสำรวจ 8 หน้า'};
+  const STEP = ['สร้าง', 'แก้ 1', 'แก้ 2', 'แก้ 3', 'แก้ 4', 'แก้ 5'];
+  window.TK = {ORDER, LABEL, CASE, STEP, metric: 'tokens'};
+
+  dash.calc('summary', {
+    title: 'Token ต่อการแก้ 1 ครั้ง',
+    description: 'รวม token ของทุกการแก้ (input + output) แยกตามวิธี แล้วหารด้วยจำนวนการแก้',
+    inputs: ['runs'],
+    fn: (runs) => {
+      const per = {};
+      for (const ap of ['framework-v0.2', 'chat', 'agent', 'framework']) {
+        const rows = runs.filter((r) => r.approach === ap && r.step !== 'create');
+        per[ap] = Math.round(d3.sum(rows, (r) => +r.tokens) / rows.length);
+      }
+      return [{
+        v2_per_edit: per['framework-v0.2'], chat_per_edit: per.chat, agent_per_edit: per.agent, v1_per_edit: per.framework,
+        saving_vs_chat_pct: Math.round((1 - per['framework-v0.2'] / per.chat) * 100),
+      }];
+    },
+  });
+
+  dash.calc('cumulative', {
+    title: 'Token สะสมตามขั้น',
+    description: 'รวมทุกเคสในแต่ละขั้น (สร้าง, แก้ 1 ถึง 5) แล้วสะสมต่อกัน ทั้ง token และค่าใช้จ่ายเทียบเท่า',
+    inputs: ['runs'],
+    fn: (runs) => {
+      const out = [];
+      for (const ap of ['framework-v0.2', 'chat', 'agent', 'framework']) {
+        let t = 0, c = 0;
+        for (let s = 0; s <= 5; s++) {
+          const rows = runs.filter((r) => r.approach === ap && +r.step_order === s);
+          t += d3.sum(rows, (r) => +r.tokens);
+          c += d3.sum(rows, (r) => +r.cost);
+          out.push({approach: ap, step_order: s, tokens: t, cost: c});
+        }
+      }
+      return out;
+    },
+  });
+
+  dash.calc('by_case', {
+    title: 'Token รวมต่อเคส',
+    description: 'สร้าง + แก้ 5 รอบ ของแต่ละเคสและแต่ละวิธี',
+    inputs: ['runs'],
+    fn: (runs) => d3.flatRollup(runs, (v) => d3.sum(v, (r) => +r.tokens), (r) => r.case, (r) => r.approach)
+      .map(([c, ap, tokens]) => ({key: c + '|' + ap, case: c, approach: ap, tokens})),
+  });
+
+  dash.calc('totals', {
+    title: 'สรุปแต่ละวิธี',
+    description: 'รวม 5 เคส แยกตอนสร้างกับตอนแก้ 25 ครั้ง ทั้ง token, จำนวนครั้งที่เรียก AI และค่าใช้จ่ายเทียบเท่า',
+    inputs: ['runs'],
+    fn: (runs) => ['framework-v0.2', 'chat', 'agent', 'framework'].map((ap) => {
+      const mine = runs.filter((r) => r.approach === ap);
+      const cr = mine.filter((r) => r.step === 'create'), ed = mine.filter((r) => r.step !== 'create');
+      return {
+        approach: ap,
+        label: {'framework-v0.2': 'Framework v0.2', chat: 'แชท สร้างใหม่ทุกรอบ', agent: 'Agent แก้ไฟล์', framework: 'Framework v0.1'}[ap],
+        create_tokens: d3.sum(cr, (r) => +r.tokens), edit_tokens: d3.sum(ed, (r) => +r.tokens),
+        calls: d3.sum(mine, (r) => +r.calls),
+        create_cost: d3.sum(cr, (r) => +r.cost), edit_cost: d3.sum(ed, (r) => +r.cost),
+      };
+    }),
+  });
+
+  dash.calc('overhead', {
+    title: 'ค่าใช้จ่ายเมื่อบวก system prompt ต่อการเรียก',
+    description: 'ค่าใช้จ่ายเทียบเท่า + จำนวนครั้งที่เรียก AI × prompt คงที่ × 0.1 (cache) ที่ 0, 3,000 และ 15,000 token',
+    inputs: ['runs'],
+    fn: (runs) => ['framework-v0.2', 'chat', 'agent', 'framework'].map((ap) => {
+      const mine = runs.filter((r) => r.approach === ap);
+      const ed = mine.filter((r) => r.step !== 'create');
+      const cost = d3.sum(mine, (r) => +r.cost), calls = d3.sum(mine, (r) => +r.calls);
+      return {
+        approach: ap,
+        label: {'framework-v0.2': 'Framework v0.2', chat: 'แชท สร้างใหม่ทุกรอบ', agent: 'Agent แก้ไฟล์', framework: 'Framework v0.1'}[ap],
+        cost_0: Math.round(cost), cost_3k: Math.round(cost + calls * 3000 * 0.1), cost_15k: Math.round(cost + calls * 15000 * 0.1),
+        edit_cost_15k: Math.round(d3.sum(ed, (r) => +r.cost) + d3.sum(ed, (r) => +r.calls) * 15000 * 0.1),
+      };
+    }),
+  });
+</script>
+
+<script>
+  const fmt = d3.format(',');
+  const short = (v) => (v >= 1e6 ? d3.format('.2~f')(v / 1e6) + 'M' : v >= 1e3 ? d3.format('.0f')(v / 1e3) + 'k' : String(v));
+
+  function headline(name, field) {
+    dash.draw(name, (el) => {
+      const s = dash.data('summary');
+      el.classList.toggle('dash-skeleton', s.status === 'loading');
+      el.textContent = s.status === 'ok' && s.data[0] ? fmt(s.data[0][field]) : '—';
+    });
+  }
+  headline('v2edit', 'v2_per_edit');
+  headline('chatedit', 'chat_per_edit');
+  headline('savechat', 'saving_vs_chat_pct');
+  headline('t_v2', 'v2_per_edit');
+  headline('t_chat', 'chat_per_edit');
+  headline('t_agent', 'agent_per_edit');
+  headline('t_v1', 'v1_per_edit');
+  [0, 1, 2, 3].forEach((i) => dash.draw('sw' + i, (el) => { el.style.background = dash.colors[i]; }));
+
+  document.querySelectorAll('.tk .seg button').forEach((b) => {
+    b.addEventListener('click', () => {
+      window.TK.metric = b.dataset.metric;
+      document.querySelectorAll('.tk .seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      dash.draw('cumulative');
+    });
+  });
+
+  function tipFor(el) {
+    const tip = document.createElement('div');
+    tip.className = 'tip';
+    tip.hidden = true;
+    el.appendChild(tip);
+    return tip;
+  }
+
+  function failed(el) {
+    const p = document.createElement('p');
+    p.className = 'err';
+    p.textContent = 'โหลดข้อมูลกราฟนี้ไม่สำเร็จ';
+    el.appendChild(p);
+  }
+
+  dash.draw('cumulative', (el) => {
+    const {ORDER, LABEL, STEP} = window.TK;
+    const res = dash.data('cumulative');
+    el.replaceChildren();
+    if (res.status === 'error') { failed(el); return; }
+    if (res.status !== 'ok') { el.textContent = '—'; return; }
+    const key = window.TK.metric;
+    const W = el.clientWidth || 600, H = 300, m = {t: 12, r: 108, b: 28, l: 52};
+    const x = d3.scalePoint().domain(d3.range(6)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(res.data, (d) => d[key])]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'token สะสมตั้งแต่สร้างถึงแก้รอบที่ 5 ของแต่ละวิธี');
+    svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(short).tickSize(0)).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickFormat((i) => STEP[i]).tickSize(0)).call((g) => g.select('.domain').remove()).selectAll('text').attr('dy', '1.2em');
+    const series = ORDER.map((ap, i) => ({ap, i, pts: res.data.filter((d) => d.approach === ap)}));
+    const line = d3.line().x((d) => x(d.step_order)).y((d) => y(d[key]));
+    for (const s of series) {
+      svg.append('path').attr('d', line(s.pts)).attr('fill', 'none').style('stroke', dash.colors[s.i]).attr('stroke-width', 2);
+      svg.append('g').selectAll('circle').data(s.pts).join('circle').attr('cx', (d) => x(d.step_order)).attr('cy', (d) => y(d[key])).attr('r', 4)
+        .style('fill', dash.colors[s.i]).style('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+    }
+    const SHORT = {'framework-v0.2': 'v0.2', chat: 'แชท', agent: 'Agent', framework: 'v0.1'};
+    const ends = series.map((s) => ({s, y: y(s.pts[5][key])})).sort((a, b) => a.y - b.y);
+    for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 14) ends[k].y = ends[k - 1].y + 14;
+    svg.append('g').selectAll('text').data(ends).join('text').attr('x', W - m.r + 8).attr('y', (d) => d.y).attr('dy', '0.35em')
+      .text((d) => SHORT[d.s.ap] + ' ' + short(Math.round(d.s.pts[5][key])));
+    const tip = tipFor(el);
+    const cross = svg.append('line').style('stroke', 'var(--cds-chart-reference)').attr('y1', m.t).attr('y2', H - m.b).attr('visibility', 'hidden');
+    svg.append('rect').attr('x', m.l - 20).attr('y', 0).attr('width', W - m.l - m.r + 40).attr('height', H).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const i = d3.least(d3.range(6), (j) => Math.abs(x(j) - px));
+        cross.attr('x1', x(i)).attr('x2', x(i)).attr('visibility', 'visible');
+        tip.replaceChildren();
+        const h = document.createElement('div'); h.textContent = STEP[i] + (key === 'cost' ? ' · ค่าใช้จ่ายเทียบเท่า' : ' · token สะสม'); h.className = 'muted'; tip.appendChild(h);
+        for (const s of series) {
+          const r = document.createElement('div');
+          r.textContent = LABEL[s.ap] + ': ' + fmt(Math.round(s.pts[i][key]));
+          r.style.borderLeft = '3px solid'; r.style.borderColor = dash.colors[s.i]; r.style.paddingLeft = '6px';
+          tip.appendChild(r);
+        }
+        tip.hidden = false;
+        const left = Math.min(x(i) + 12, el.clientWidth - tip.offsetWidth - 4);
+        tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '8px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; cross.attr('visibility', 'hidden'); });
+  });
+
+  dash.draw('bycase', (el) => {
+    const {ORDER, LABEL, CASE} = window.TK;
+    const res = dash.data('by_case');
+    el.replaceChildren();
+    if (res.status === 'error') { failed(el); return; }
+    if (res.status !== 'ok') { el.textContent = '—'; return; }
+    const cases = Object.keys(CASE);
+    const W = el.clientWidth || 400, m = {t: 4, r: 52, b: 8, l: 104}, band = 64, H = m.t + m.b + band * cases.length;
+    const y0 = d3.scaleBand().domain(cases).range([m.t, H - m.b]).paddingInner(0.25);
+    const y1 = d3.scaleBand().domain(ORDER).range([0, y0.bandwidth()]).padding(0.15);
+    const x = d3.scaleLinear().domain([0, d3.max(res.data, (d) => d.tokens)]).nice().range([m.l, W - m.r]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'token รวมของแต่ละเคส แยกตามวิธี');
+    svg.append('g').selectAll('text').data(cases).join('text').attr('x', m.l - 8).attr('y', (c) => y0(c) + y0.bandwidth() / 2)
+      .attr('dy', '0.35em').attr('text-anchor', 'end').text((c) => CASE[c]);
+    const tip = tipFor(el);
+    const g = svg.append('g');
+    for (const d of res.data) {
+      const i = ORDER.indexOf(d.approach);
+      const yy = y0(d.case) + y1(d.approach), w = Math.max(2, x(d.tokens) - m.l);
+      g.append('rect').attr('x', m.l).attr('y', yy).attr('width', w).attr('height', y1.bandwidth()).attr('rx', 2)
+        .style('fill', dash.colors[i])
+        .on('pointermove', (ev) => {
+          const [px, py] = d3.pointer(ev, el);
+          tip.textContent = CASE[d.case] + ' · ' + LABEL[d.approach] + ': ' + fmt(d.tokens) + ' token';
+          tip.hidden = false;
+          tip.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - tip.offsetWidth - 4)) + 'px';
+          tip.style.top = (py + 12) + 'px';
+        })
+        .on('pointerleave', () => { tip.hidden = true; });
+      if (i < 2) g.append('text').attr('x', m.l + w + 4).attr('y', yy + y1.bandwidth() / 2).attr('dy', '0.35em').text(short(d.tokens));
+    }
+  });
+
+  function tableDraw(name, source, cols) {
+    dash.draw(name, (tb) => {
+      const res = dash.data(source);
+      tb.replaceChildren();
+      if (res.status !== 'ok') {
+        const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length + 1;
+        td.textContent = res.status === 'error' ? 'โหลดข้อมูลไม่สำเร็จ' : '—';
+        return;
+      }
+      const best = {};
+      for (const c of cols) best[c] = d3.min(res.data, (x) => x[c]);
+      res.data.forEach((r, k) => {
+        const tr = tb.insertRow();
+        tr.dataset.key = r.approach;
+        const first = tr.insertCell();
+        const sw = document.createElement('i'); sw.className = 'sw'; sw.style.background = dash.colors[k]; sw.style.marginRight = '6px';
+        first.append(sw, document.createTextNode(r.label));
+        for (const c of cols) {
+          const td = tr.insertCell();
+          td.textContent = fmt(Math.round(r[c]));
+          if (r[c] === best[c]) td.className = 'good';
+        }
+      });
+    });
+  }
+  tableDraw('totals', 'totals', ['create_tokens', 'edit_tokens', 'calls', 'create_cost', 'edit_cost']);
+  tableDraw('overhead', 'overhead', ['cost_0', 'cost_3k', 'cost_15k', 'edit_cost_15k']);
+</script>

@@ -1,0 +1,6 @@
+{
+  "name": "pitch-dark",
+  "colors": {"bg": "0F172A", "surface": "1E293B", "text": "F1F5F9", "muted": "94A3B8",
+             "primary": "38BDF8", "on_primary": "0F172A", "accent": "F472B6"},
+  "chart": ["38BDF8", "F472B6", "A3E635", "FBBF24"]
+}

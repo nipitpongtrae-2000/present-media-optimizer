@@ -203,6 +203,7 @@ def _chart(slide, name, box, theme, spec):
     gframe = slide.shapes.add_chart(CHART_TYPES[kind], Inches(x), Inches(y), Inches(w), Inches(h), data)
     gframe.name = name
     chart = gframe.chart
+    chart.has_title = False
     small = theme["sizes"]["small"]
     chart.font.size = Pt(small)
     chart.font.name = theme["fonts"]["body"]
@@ -212,9 +213,9 @@ def _chart(slide, name, box, theme, spec):
     plot.has_data_labels = True
     labels = plot.data_labels
     labels.font.size = Pt(small)
-    if spec.get("unit"):
-        labels.number_format = '#,##0.##"' + spec["unit"] + '"'
-        labels.number_format_is_linked = False
+    ints = all(float(v).is_integer() for vals in series.values() for v in vals)
+    labels.number_format = ("#,##0" if ints else "#,##0.0#") + (f'"{spec["unit"]}"' if spec.get("unit") else "")
+    labels.number_format_is_linked = False
     if kind == "pie":
         for i, point in enumerate(plot.series[0].points):
             point.format.fill.solid()
