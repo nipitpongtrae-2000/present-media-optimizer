@@ -13,4 +13,5 @@ Then, with as few calls as possible:
 - Data files -> `pmo digest <deck>`. Long text refs -> `researcher` subagent. Write facts.md (F1.. with source).
 - Show the outline as a short list (Sxx | layout | message, ~1 slide/minute) and ask (ก) OK (ข) แก้.
 - On OK: `pmo layouts`, write all slide YAMLs (Write, up to 10 per call), then `pmo build` + `pmo check`;
-  fix only what check flags. Reply with the file path in one line.
+  fix only what check flags. Reply with the file path, then one line on how to edit:
+  "พิมพ์บอกได้เลย เช่น 'หน้า 3 หัวข้อ เปลี่ยนเป็น ...' หรือแก้ใน PowerPoint แล้วบอกว่า 'ดึงที่แก้มา'".

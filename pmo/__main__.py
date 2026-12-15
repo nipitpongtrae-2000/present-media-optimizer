@@ -167,6 +167,28 @@ def cmd_undo(a):
     _after_edit(deck, [])
 
 
+def cmd_pull(a):
+    from .pull import pull
+
+    deck = Deck(a.deck)
+    changes, skipped = pull(deck, a.file)
+    for addr, old, new in changes:
+        if isinstance(old, list) and isinstance(new, list):
+            for i in range(max(len(old), len(new))):
+                o = old[i] if i < len(old) else None
+                n = new[i] if i < len(new) else None
+                if o != n:
+                    print(f"{addr}[{i + 1}]: {o} -> {n}")
+        else:
+            print(f"{addr}: {old} -> {new}")
+    for s in skipped:
+        print("skip: " + s)
+    if not changes:
+        print("no text changes found")
+        return
+    _after_edit(deck, sorted({c[0].split(".")[0] for c in changes}))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="pmo", description="Present Media Optimizer")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -186,6 +208,7 @@ def main(argv=None):
     s = sub.add_parser("digest", help="summarise refs/ data with code -> refs/_digest.md"); s.add_argument("deck"); s.set_defaults(f=cmd_digest)
     s = sub.add_parser("find", help="find element addresses by text"); s.add_argument("deck"); s.add_argument("text"); s.set_defaults(f=cmd_find)
     s = sub.add_parser("undo", help="undo the last set/insert/delete/theme-set"); s.add_argument("deck"); s.set_defaults(f=cmd_undo)
+    s = sub.add_parser("pull", help="bring text edited in PowerPoint back into the slides"); s.add_argument("deck"); s.add_argument("file", nargs="?"); s.set_defaults(f=cmd_pull)
     a = p.parse_args(argv)
     a.f(a)
 
