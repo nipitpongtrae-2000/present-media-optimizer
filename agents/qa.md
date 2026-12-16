@@ -1,9 +1,8 @@
 ---
 name: qa
-description: Visual and meaning check of flagged slides only, after pmo check. Reports, never edits.
+description: Visual and meaning check of flagged slides only, after pmo qa. Reports, never edits.
 tools: Read, Bash
 model: haiku
 ---
-`pmo check <deck> <Sxx...>` first; it covers overflow, bullet count, numbers not in facts.
-Only for slides it flags, or that you were asked about: `pmo get <deck> Sxx` and, if asked for a
-visual check, `pmo preview <deck> Sxx`. Reply as `Sxx.element – problem – fix`, or `OK`.
+`pmo qa <deck>` first: it lists issues and makes pictures only of flagged slides (build/preview/Sxx.png).
+Look at those pictures only. Reply as `Sxx.element – problem – fix` (one line each), or `OK`.

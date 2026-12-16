@@ -75,26 +75,64 @@ def cmd_import(a):
     print(path.read_text(encoding="utf-8"))
 
 
-def cmd_preview(a):
-    """Render PNGs with LibreOffice so QA can look at one slide instead of reading the whole file."""
+def render_pngs(deck, sids=None):
+    """PNG per slide via LibreOffice (build/preview/Sxx.png). Returns paths, or None without LibreOffice."""
     from .render import build
 
-    deck = Deck(a.deck)
+    if not (shutil.which("soffice") or shutil.which("libreoffice")) or not shutil.which("pdftoppm"):
+        return None
+    office = shutil.which("soffice") or shutil.which("libreoffice")
     out_dir = deck.path / "build" / "preview"
     out_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
     with tempfile.TemporaryDirectory() as tmp:
         pptx = build(deck, Path(tmp) / f"{deck.name}.pptx", autofit=False)
-        subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, str(pptx)],
+        subprocess.run([office, "--headless", "--convert-to", "pdf", "--outdir", tmp, str(pptx)],
                        check=True, capture_output=True)
         pdf = Path(tmp) / f"{deck.name}.pdf"
         ids = [f.stem for f in deck.slide_files()]
-        wanted = a.slides or ids
-        for sid in wanted:
+        for sid in sids or ids:
             page = ids.index(sid) + 1
             target = out_dir / sid
             subprocess.run(["pdftoppm", "-png", "-r", "60", "-f", str(page), "-l", str(page), "-singlefile",
                             str(pdf), str(target)], check=True)
-            print(rel(target.with_suffix(".png")))
+            paths.append(target.with_suffix(".png"))
+    return paths
+
+
+def cmd_preview(a):
+    """Render PNGs with LibreOffice so QA can look at one slide instead of reading the whole file."""
+    paths = render_pngs(Deck(a.deck), a.slides)
+    if paths is None:
+        sys.exit("needs LibreOffice (soffice) and poppler (pdftoppm); or open build/<deck>.html in a browser")
+    for p in paths:
+        print(rel(p))
+
+
+def cmd_qa(a):
+    """Visual QA on flagged slides only: run the checks, picture just the slides they flag."""
+    import re as _re
+
+    from .check import run
+
+    deck = Deck(a.deck)
+    report = [r for r in run(deck) if not r.startswith("info")]
+    by_slide = {}
+    for r in report:
+        m = _re.match(r"^(S\d{2,3})\.", r)
+        by_slide.setdefault(m.group(1) if m else "deck", []).append(r)
+    if not report:
+        print("OK – nothing flagged, no pictures needed")
+        return
+    sids = [k for k in by_slide if k != "deck"]
+    paths = render_pngs(deck, sids) if sids and not a.no_images else None
+    pics = {p.stem: rel(p) for p in paths or []}
+    for k, issues in by_slide.items():
+        for r in issues:
+            print(r + (f" | look: {pics[k]}" if k in pics else ""))
+    if sids and paths is None and not a.no_images:
+        print(f"(no LibreOffice: look at these slides in {rel(deck.path / 'build' / (deck.name + '.html'))})")
+    print(f"{len(sids)} slide(s) to fix. Fix, then run `pmo qa {deck.name}` again: at most 2 rounds, then report what is left.")
 
 
 def _after_edit(deck, sids):
@@ -162,11 +200,11 @@ def cmd_export(a):
 
 
 def cmd_set(a):
-    from .edit import set_
+    from .edit import describe, get, set_, short
 
     deck = Deck(a.deck)
-    sid = set_(deck, a.address, a.value)
-    print(f"{a.address} updated")
+    sid, old = set_(deck, a.address, a.value)
+    print(f"แก้{describe(a.address)}: {short(old)} -> {short(get(deck, a.address))}  ({a.address})")
     _after_edit(deck, [sid])
 
 
@@ -181,7 +219,7 @@ def cmd_insert(a):
 
     deck = Deck(a.deck)
     sid = insert(deck, a.after, a.value)
-    print(f"{sid} inserted")
+    print(f"เพิ่มหน้า {int(sid[1:])} ({sid}) ต่อจากหน้า {int(a.after[1:])}")
     _after_edit(deck, [sid])
 
 
@@ -190,7 +228,7 @@ def cmd_delete(a):
 
     deck = Deck(a.deck)
     delete(deck, a.sid)
-    print(f"{a.sid} deleted")
+    print(f"ลบหน้า {int(a.sid[1:])} ({a.sid}) หน้าหลังจากนั้นเลื่อนขึ้น 1")
     _after_edit(deck, [])
 
 
@@ -293,6 +331,7 @@ def main(argv=None):
     s = sub.add_parser("insert", help="insert slide: insert <deck> S07 '{layout: bullets, ...}'"); s.add_argument("deck"); s.add_argument("after"); s.add_argument("value"); s.set_defaults(f=cmd_insert)
     s = sub.add_parser("delete", help="delete a slide and renumber"); s.add_argument("deck"); s.add_argument("sid"); s.set_defaults(f=cmd_delete)
     s = sub.add_parser("theme-set", help="theme-set <theme> colors.primary 047857 [--deck d]"); s.add_argument("theme"); s.add_argument("key"); s.add_argument("value"); s.add_argument("--deck"); s.set_defaults(f=cmd_theme_set)
+    s = sub.add_parser("qa", help="checks + pictures of flagged slides only (visual QA)"); s.add_argument("deck"); s.add_argument("--no-images", action="store_true"); s.set_defaults(f=cmd_qa)
     s = sub.add_parser("logo", help="logo <theme> <file.png|none> [--pos bottom-left|bottom-right|top-right] [--deck d]"); s.add_argument("theme"); s.add_argument("file"); s.add_argument("--pos", choices=["bottom-left", "bottom-right", "top-right"]); s.add_argument("--deck"); s.set_defaults(f=cmd_logo)
     s = sub.add_parser("digest", help="summarise refs/ data with code -> refs/_digest.md"); s.add_argument("deck"); s.set_defaults(f=cmd_digest)
     s = sub.add_parser("find", help="find element addresses by text"); s.add_argument("deck"); s.add_argument("text"); s.set_defaults(f=cmd_find)

@@ -94,8 +94,18 @@ def _value(raw: str, path):
 def set_(deck: Deck, address: str, raw: str):
     sid, path = parse(address)
     value = _value(raw, path)
-    snapshot(deck)
     f = deck.path / "slides" / f"{sid}.yaml"
+    if not f.exists() and path:
+        raise SystemExit(f"{sid} doesn't exist (pmo outline {deck.name} lists the slides)")
+    if path:
+        node = yaml.safe_load(f.read_text(encoding="utf-8"))
+        for k in path[:-1]:
+            try:
+                node = node[k]
+            except (KeyError, IndexError, TypeError):
+                lay = yaml.safe_load(f.read_text(encoding="utf-8")).get("layout")
+                raise SystemExit(f"{sid} has no {k} (layout {lay}); `pmo get {deck.name} {sid}` shows its fields")
+    snapshot(deck)
     if not path:
         old = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else None
         data = value
@@ -109,11 +119,37 @@ def set_(deck: Deck, address: str, raw: str):
             node.append(value)
             old = None
         else:
-            old = node[last]
+            old = node.get(last) if isinstance(node, dict) else node[last]
             node[last] = value
     f.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
     _log(deck, address, old, value)
-    return sid
+    return sid, old
+
+
+PLAIN = {"title": "หัวข้อ", "subtitle": "หัวข้อรอง", "bullets": "รายการ", "left": "ฝั่งซ้าย", "right": "ฝั่งขวา",
+         "heading": "หัวคอลัมน์", "chart": "กราฟ", "type": "ชนิด", "table": "ตาราง", "notes": "โน้ตผู้พูด",
+         "caption": "คำบรรยายรูป", "image": "รูป", "background": "รูปพื้นหลัง", "side": "ด้านของรูป",
+         "style": "รูปแบบ", "number": "ตัวเลข", "label": "คำอธิบาย", "quote": "คำพูด", "by": "ผู้พูด",
+         "note": "หมายเหตุ", "text": "ข้อความ", "fit": "การจัดรูป", "layout": "layout", "header": "หัวตาราง",
+         "rows": "แถว", "categories": "หมวด", "series": "ข้อมูล"}
+
+
+def describe(address: str) -> str:
+    """S03.left.bullets[2] -> 'หน้า 3 ฝั่งซ้าย ข้อ 2' (for the one-line edit summary)."""
+    sid, path = parse(address)
+    out = [f"หน้า {int(sid[1:])}"]
+    for i, k in enumerate(path):
+        if isinstance(k, int):
+            out[-1] = (out[-1].replace("รายการ", "").strip() + f" ข้อ {k + 1}").strip() if path[i - 1] == "bullets" else out[-1] + f" [{k + 1}]"
+        else:
+            out.append(PLAIN.get(k, k))
+    return " ".join(w for w in out if w)
+
+
+def short(v, n=60) -> str:
+    t = _dump(v).strip() if v is not None else "(ว่าง)"
+    t = t.replace("\n", " ")
+    return t if len(t) <= n else t[: n - 1] + "…"
 
 
 def insert(deck: Deck, after: str, raw: str):

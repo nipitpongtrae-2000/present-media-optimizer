@@ -81,6 +81,24 @@ def pull(deck: Deck, pptx_path: Path = None):
                 if items != old:
                     changes.append((f"{sid}.bullets", old, items))
                     data["bullets"] = items
+            elif el in ("left.heading", "right.heading") and shape.has_text_frame:
+                side = el.split(".")[0]
+                col = data.get(side) or {}
+                col = {"bullets": col} if isinstance(col, list) else col
+                new = shape.text_frame.text.strip()
+                if new != str(col.get("heading") or ""):
+                    changes.append((f"{sid}.{el}", col.get("heading"), new))
+                    col["heading"] = new
+                data[side] = col
+            elif el in ("left.bullets", "right.bullets") and shape.has_text_frame:
+                side = el.split(".")[0]
+                col = data.get(side) or {}
+                col = {"bullets": col} if isinstance(col, list) else col
+                _, items = _bullets(shape.text_frame, False)
+                if items != [str(b) for b in col.get("bullets") or []]:
+                    changes.append((f"{sid}.{el}", col.get("bullets"), items))
+                    col["bullets"] = items
+                data[side] = col
             elif el in ("left", "right") and shape.has_text_frame:
                 col = data.get(el) or {}
                 if isinstance(col, list):
@@ -111,8 +129,12 @@ def pull(deck: Deck, pptx_path: Path = None):
             elif el == "chart":
                 pass  # chart data is edited with pmo set, not in PowerPoint
         if card_items:
-            items = [card_items[k] for k in sorted(card_items) if card_items[k]]
             old = [str(b) for b in data.get("bullets") or []]
+            from .shapes import STEP_PREFIX
+            for k, v in card_items.items():  # steps/agenda show "1. " as a drawn number: keep the original
+                if k <= len(old) and STEP_PREFIX.sub("", old[k - 1]) == v:
+                    card_items[k] = old[k - 1]
+            items = [card_items[k] for k in sorted(card_items) if card_items[k]]
             if items != old:
                 changes.append((f"{sid}.bullets", old, items))
                 data["bullets"] = items

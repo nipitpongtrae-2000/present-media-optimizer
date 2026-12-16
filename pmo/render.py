@@ -12,6 +12,7 @@ from pptx.util import Inches, Pt
 
 from . import fit
 from . import images
+from . import shapes as shp
 from . import theme as th
 from .deck import Deck
 from .layouts import LAYOUTS, SIZE_ROLE, card_boxes, image_text_boxes, scaled
@@ -261,6 +262,47 @@ def hero_art(slide, sid, theme):
             _oval(slide, f"{sid}.art{i}", box, theme, fill, alpha=alpha)
 
 
+# ---------- primitives from shapes.py ----------
+
+ALIGN = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}
+ANCHOR = {"top": MSO_ANCHOR.TOP, "middle": MSO_ANCHOR.MIDDLE, "bottom": MSO_ANCHOR.BOTTOM}
+
+
+def draw_prims(slide, sid, theme, prims):
+    for k, p in enumerate(prims):
+        kind = p["kind"]
+        if kind in ("rect", "oval"):
+            if kind == "oval":
+                _oval(slide, f"{sid}.art.d{k}", p["box"], theme, p["fill"], alpha=p.get("alpha"))
+                continue
+            x, y, w, h = scaled(p["box"], theme)
+            shape = slide.shapes.add_shape(5 if p.get("round") else 1, Inches(x), Inches(y), Inches(w), Inches(h))
+            shape.name = f"{sid}.art.d{k}"
+            if p.get("round"):
+                shape.adjustments[0] = p["round"]
+            shape.fill.solid()
+            shape.fill.fore_color.rgb = _rgb(theme, p["fill"])
+            shape.line.fill.background()
+            shape.shadow.inherit = False
+            if p.get("alpha"):
+                _alpha(shape, p["alpha"])
+        elif kind == "bullets":
+            bullets(slide, p["name"], p["box"], theme, p["items"], size=p["size"])
+        elif kind == "text":
+            shape = _box(slide, p["name"], p["box"], theme)
+            tf = shape.text_frame
+            tf.vertical_anchor = ANCHOR[p.get("anchor", "top")]
+            for i, (t, size, color, bold, fkind) in enumerate(p["paras"]):
+                para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+                para.alignment = ALIGN[p.get("align", "left")]
+                para.line_spacing = 1.1
+                if i and len(p["paras"]) > 1:
+                    para.space_before = Pt(p["paras"][0][1] * 0.3)
+                _font(para.add_run(), theme, fkind, size, color, bold)
+                para.runs[0].text = str(t)
+            _autofit(tf)
+
+
 # ---------- layouts ----------
 
 def draw(slide, sid, data, theme, deck_dir):
@@ -298,9 +340,14 @@ def draw(slide, sid, data, theme, deck_dir):
          color="primary", kind="heading", bold=True, anchor=MSO_ANCHOR.MIDDLE)
     rect(slide, n("rule"), (0.6, 1.42, 1.2, 0.06), theme, "accent")
 
-    if layout == "bullets" and fit.as_cards(data):
+    prims, _, _ = shp.build(sid, theme, data)
+    if prims is not None:
+        draw_prims(slide, sid, theme, prims)
+        return
+
+    if layout == "bullets" and shp.style_of(data) == "cards":
         cards(slide, sid, theme, data["bullets"])
-    elif layout == "bullets":
+    elif layout in ("bullets", "timeline", "process", "stats", "agenda"):
         bullets(slide, n("bullets"), boxes["bullets"], theme, data.get("bullets"))
     elif layout == "two-col":
         cols = {}

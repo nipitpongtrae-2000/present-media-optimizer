@@ -16,6 +16,7 @@ from . import theme as th
 from .deck import Deck
 from .layouts import LAYOUTS, card_boxes, scaled
 from . import images
+from . import shapes as shp
 from .layouts import image_text_boxes
 from .render import (_split, card_size, hero_shapes, list_size, table_layout, _is_number,
                      ON_PHOTO, VEIL, logo_box, logo_path)
@@ -71,6 +72,29 @@ class Canvas:
         self.add(f'<div class="t" data-addr="{addr}" style="{self.pos(box)};{self.fs(size)};color:{self.c(role)};'
                  f'font-weight:{700 if bold else 400};font-family:{fam};text-align:{align};justify-content:{jc}">'
                  f'<span>{lines}</span></div>')
+
+
+def _prims(cv, prims):
+    for p in prims:
+        kind = p["kind"]
+        if kind in ("rect", "oval"):
+            extra = "border-radius:50%;" if kind == "oval" else (
+                f"border-radius:{p['round'] * 2 * min(p['box'][2], p['box'][3]) / cv.H * 100 / 2:.2f}cqh;" if p.get("round") else "")
+            if p.get("alpha"):
+                extra += f"opacity:{p['alpha'] / 100}"
+            cv.rect(p["box"], p["fill"], extra)
+        elif kind == "bullets":
+            _bullets(cv, p["name"], p["box"], p["items"], size=p["size"], item_addr=p["name"])
+        elif kind == "text":
+            jc = {"top": "flex-start", "middle": "center", "bottom": "flex-end"}[p.get("anchor", "top")]
+            ps = []
+            for i, (t, size, color, bold, fkind) in enumerate(p["paras"]):
+                fam = "var(--fh)" if fkind == "heading" else "var(--fb)"
+                mt = f"margin-top:{p['paras'][0][1] * 0.3 / (cv.H * 72) * 100:.3f}cqh;" if i else ""
+                ps.append(f'<p style="{cv.fs(size)};color:{cv.c(color)};font-weight:{700 if bold else 400};'
+                          f'font-family:{fam};line-height:1.15;{mt}">{E(str(t))}</p>')
+            cv.add(f'<div class="t" data-addr="{p["name"]}" style="{cv.pos(p["box"])};text-align:{p.get("align", "left")};'
+                   f'justify-content:{jc}">{"".join(ps)}</div>')
 
 
 def _bullets(cv, addr, box, items, heading=None, size=None, item_addr=None):
@@ -238,9 +262,12 @@ def slide_html(sid, data, theme, deck_dir, number):
     else:
         cv.text(n("title"), boxes["title"], data.get("title"), S["title"], "primary", True, "heading", anchor="middle")
         cv.rect((0.6, 1.42, 1.2, 0.06), "accent")
-        if layout == "bullets" and fit.as_cards(data):
+        prims, _, _ = shp.build(sid, t, data)
+        if prims is not None:
+            _prims(cv, prims)
+        elif layout == "bullets" and shp.style_of(data) == "cards":
             _cards(cv, sid, data["bullets"])
-        elif layout == "bullets":
+        elif layout in ("bullets", "timeline", "process", "stats", "agenda"):
             _bullets(cv, n("bullets"), boxes["bullets"], data.get("bullets"), item_addr=n("bullets"))
         elif layout == "two-col":
             cols = {}

@@ -21,8 +21,30 @@ LAYOUTS = {
     "bullets": {
         "fields": {"title": "the slide's message as a claim",
                    "bullets": "list, max 5; indent a line with 2 spaces for a sub-point. 2-4 short flat points are drawn as cards automatically",
-                   "style": "optional: list (never cards) | cards"},
+                   "style": "optional: list | cards | timeline | process | stats | agenda. Unset = chosen from the content: "
+                            "'number: label' x2-4 -> stats, 'Q1/2026/ม.ค.: ...' x3-6 -> timeline, '1. ...' steps -> process, "
+                            "agenda title -> agenda, 2-4 short -> cards"},
         "boxes": {"title": TITLE, "bullets": BODY},
+    },
+    "timeline": {
+        "fields": {"title": "message", "bullets": "3-6 points 'when: what', e.g. 'Q1 2026: เปิดสาขาใหม่'"},
+        "boxes": {"title": TITLE, "bullets": BODY},
+    },
+    "process": {
+        "fields": {"title": "message", "bullets": "3-6 steps 'step: detail' in order (numbers are drawn for you)"},
+        "boxes": {"title": TITLE, "bullets": BODY},
+    },
+    "stats": {
+        "fields": {"title": "message", "bullets": "2-4 'number: label', e.g. '81.8 ล้านบาท: ยอดขายรวม'"},
+        "boxes": {"title": TITLE, "bullets": BODY},
+    },
+    "agenda": {
+        "fields": {"title": "e.g. วาระวันนี้", "bullets": "3-8 topics"},
+        "boxes": {"title": TITLE, "bullets": BODY},
+    },
+    "compare": {
+        "fields": {"title": "message", "left": "{heading, bullets} e.g. ก่อน / แบบเดิม", "right": "{heading, bullets} e.g. หลัง / แบบใหม่"},
+        "boxes": {"title": TITLE, "left": (0.6, 1.6, 5.9, 5.3), "right": (6.83, 1.6, 5.9, 5.3)},
     },
     "two-col": {
         "fields": {"title": "message", "left": "{heading, bullets}", "right": "{heading, bullets}"},
@@ -31,13 +53,13 @@ LAYOUTS = {
     "image": {
         "fields": {"title": "message", "image": IMG, "caption": "optional",
                    "fit": "optional: contain (whole picture, default) | cover (fill the box, trims edges)"},
-        "boxes": {"title": TITLE, "image": (0.6, 1.6, 12.13, 4.8), "caption": (0.6, 6.5, 12.13, 0.5)},
+        "boxes": {"title": TITLE, "image": (0.6, 1.6, 12.13, 4.8), "caption": (0.6, 6.42, 12.13, 0.42)},
     },
     "image-text": {
         "fields": {"title": "message", "image": IMG, "bullets": "list, max 5 (or text: one paragraph)",
                    "side": "optional: left (picture on the left, default) | right",
                    "fit": "optional: cover (fill, default) | contain", "caption": "optional, under the picture"},
-        "boxes": {"title": TITLE, "image": (0.6, 1.6, 5.9, 4.85), "caption": (0.6, 6.5, 5.9, 0.45),
+        "boxes": {"title": TITLE, "image": (0.6, 1.6, 5.9, 4.8), "caption": (0.6, 6.42, 5.9, 0.42),
                   "bullets": (6.93, 1.6, 5.8, 5.3)},
     },
     "chart": {
@@ -46,11 +68,11 @@ LAYOUTS = {
             "chart": "{type: bar|column|line|pie, categories: [...], series: {name: [values]}, unit: optional}",
             "note": "optional source / footnote",
         },
-        "boxes": {"title": TITLE, "chart": (0.6, 1.6, 12.13, 4.9), "note": (0.6, 6.55, 12.13, 0.45)},
+        "boxes": {"title": TITLE, "chart": (0.6, 1.6, 12.13, 4.8), "note": (0.6, 6.45, 12.13, 0.42)},
     },
     "table": {
         "fields": {"title": "message", "table": "{header: [...], rows: [[...], ...]}", "note": "optional"},
-        "boxes": {"title": TITLE, "table": (0.6, 1.6, 12.13, 4.9), "note": (0.6, 6.55, 12.13, 0.45)},
+        "boxes": {"title": TITLE, "table": (0.6, 1.6, 12.13, 4.8), "note": (0.6, 6.45, 12.13, 0.42)},
     },
     "big-number": {
         "fields": {"title": "optional message", "number": "e.g. 12.4 ล้าน", "label": "what the number means"},

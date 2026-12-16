@@ -69,7 +69,13 @@ def _overflow(sid, data, theme):
         fits("title", str(data["title"]).split("\n"), sizes["cover"])
     elif data.get("title") and layout != "quote":
         fits("title", str(data["title"]).split("\n"), sizes["title"])
-    if data.get("bullets") and fit.as_cards(data):
+    from . import shapes as shp
+    prims, size, ok = shp.build(sid, theme, data)
+    if prims is not None:
+        if not ok or size <= sizes["body"] - 6:
+            el = "bullets" if layout != "compare" else "left/right"
+            issues.append(f"{sid}.{el} – text too long for this layout (font would be {size}pt, small) – shorten, or split the slide")
+    elif data.get("bullets") and shp.style_of(data) == "cards":
         from .render import card_size
         items = [str(b) for b in data["bullets"]]
         size, _ = card_size(theme, items)
@@ -79,7 +85,7 @@ def _overflow(sid, data, theme):
         fits("bullets", [str(b) for b in data["bullets"]], sizes["body"], 1.7)
     if data.get("text") and "bullets" in boxes:
         fits("bullets", str(data["text"]).split("\n"), sizes["body"], 1.2)
-    for side in ("left", "right"):
+    for side in (("left", "right") if prims is None else ()):
         col = data.get(side)
         if isinstance(col, list):
             col = {"bullets": col}
@@ -99,7 +105,9 @@ def check_slide(deck: Deck, sid: str, data: dict, theme: dict, fact_numbers):
         return [f"{sid}.layout – unknown layout '{layout}' – use one of: {', '.join(LAYOUTS)}"]
     required = {"bullets": ["title", "bullets"], "chart": ["title", "chart"], "table": ["title", "table"],
                 "image": ["title", "image"], "image-text": ["title", "image"], "big-number": ["number", "label"], "quote": ["quote"],
-                "two-col": ["title", "left", "right"]}.get(layout, ["title"])
+                "two-col": ["title", "left", "right"], "compare": ["title", "left", "right"],
+                "timeline": ["title", "bullets"], "process": ["title", "bullets"], "stats": ["title", "bullets"],
+                "agenda": ["title", "bullets"]}.get(layout, ["title"])
     for field in required:
         if not data.get(field):
             issues.append(f"{sid}.{field} – missing")
@@ -133,6 +141,76 @@ def check_slide(deck: Deck, sid: str, data: dict, theme: dict, fact_numbers):
     return issues
 
 
+# ---------- look checks (no rendering): the slides they flag are the only ones worth a picture ----------
+
+def _lum(hexs):
+    def ch(v):
+        v = v / 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(hexs[i:i + 2], 16) for i in (0, 2, 4))
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+
+def contrast(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+# (text role, background role, minimum ratio): body text 4.5:1, big titles/numbers 3:1 (WCAG)
+PAIRS = [("text", "bg", 4.5), ("muted", "bg", 3.0), ("primary", "bg", 3.0), ("on_primary", "primary", 3.0),
+         ("accent", "bg", 2.2), ("text", "surface", 4.5)]
+
+
+def theme_contrast(theme):
+    out = []
+    for fg, bg, need in PAIRS:
+        r = contrast(th.color(theme, fg), th.color(theme, bg))
+        if r < need:
+            out.append(f"theme.colors – low contrast {fg} on {bg} ({r:.1f}:1, need {need}:1) – "
+                       f"pmo theme-set {theme['name']} colors.{fg} <darker or lighter hex>")
+    return out
+
+
+def look(deck, sid, data, theme, number):
+    """Empty space and overlaps, estimated from the same boxes the renderer uses."""
+    from . import render, shapes as shp
+    out = []
+    layout = data.get("layout")
+    boxes = LAYOUTS.get(layout, {}).get("boxes", {})
+    sizes = theme["sizes"]
+    if shp.style_of(data) == "list" and data.get("bullets") and layout == "bullets":
+        _, _, w, h = scaled(boxes["bullets"], theme)
+        items = [str(b) for b in data["bullets"]]
+        filled = fit.height_pt(items, render.list_size(theme, boxes["bullets"], items), w) / (h * 72)
+        if filled < 0.25:
+            out.append(f"{sid}.bullets – lots of empty space (~{filled:.0%} of the area) – add points, "
+                       f"use another layout, or merge with the next slide")
+    lp = render.logo_path(theme)
+    if lp:
+        from . import images
+        lb = render.logo_box(theme, layout, images.size(lp))
+        if lb:
+            texts = []
+            if data.get("title") and layout not in ("cover", "closing", "section", "quote"):
+                tw = fit.width(str(data["title"]).split("\n")[0]) * sizes["title"] * 0.52 / 72
+                texts.append(("title", (0.6, 0.4, min(tw, 12.13), 1.0)))
+            elif data.get("title"):
+                texts.append(("title", boxes["title"]))
+            prims, _, _ = shp.build(sid, theme, data)
+            for p in prims or []:
+                if p["kind"] in ("text", "bullets"):
+                    texts.append((p["name"].split(".", 1)[1], p["box"]))
+            if prims is None:
+                for el in ("bullets", "subtitle", "caption", "note", "label", "left", "right", "image", "chart", "table"):
+                    if data.get(el) and el in boxes:
+                        texts.append((el, boxes[el]))
+            for el, box in texts:
+                if shp.overlaps(lb, box):
+                    out.append(f"{sid}.{el} – overlaps the logo – pmo logo {theme['name']} <file> --pos bottom-right|top-right, or shorten")
+                    break
+    return out
+
+
 def run(deck: Deck, only=None):
     theme = th.load(deck.theme_name)
     facts = deck.facts_text()
@@ -147,6 +225,10 @@ def run(deck: Deck, only=None):
         if only and sid not in only:
             continue
         report += check_slide(deck, sid, data, theme, fact_numbers)
+        if data.get("layout") in LAYOUTS:
+            report += look(deck, sid, data, theme, None)
+    if not only:
+        report = theme_contrast(theme) + report
     if fact_numbers is None:
         report.append("info – facts.md has no facts yet, number check skipped")
     return report

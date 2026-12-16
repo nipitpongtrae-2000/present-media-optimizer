@@ -16,7 +16,7 @@ The first `pmo` run installs its Python libraries once (needs Python 3.9+); tell
    `pmo set <deck> S03.bullets[2] "text"` (also `.title`, `.chart.type`, `.left.bullets[1]`, `S03` = whole slide)
    `pmo insert <deck> S07 "{layout: bullets, ...}"` · `pmo delete <deck> S05` · `pmo theme-set <theme> colors.primary 047857 --deck <deck>`
    Don't know the address? `pmo find <deck> "words"`. Wrong change? `pmo undo <deck>`.
-   Each prints one line + check result, rebuilds, and logs to CHANGELOG.md.
+   Each prints one plain line (`แก้หน้า 3 หัวข้อ: A -> B`) + check result; repeat that line to the user, rebuilds, and logs to CHANGELOG.md.
 4. Read the smallest thing: `pmo outline` (1 line/slide), `pmo get <deck> S03.title`. Never open all slides.
 5. The user may type edits in plain Thai or edit the .pptx in PowerPoint. Follow `/pmo:edit` (steps in `${CLAUDE_PLUGIN_ROOT}/commands/edit.md`)
    for any change request, even without the slash: map their words to an address, act when sure, ask with choices when not.
@@ -27,7 +27,9 @@ The first `pmo` run installs its Python libraries once (needs Python 3.9+); tell
    data from another folder (another client's decks, refs or themes) unless the user names it and asks for it.
 8. All state is in the deck folder: start a fresh session for editing (`/clear`) and nothing is lost.
 
-Bullets slides with 2-4 short flat points render as cards by themselves (`style: list` to keep a list); font size fits the text.
+Bullets slides pick their drawing from the content (`pmo layouts bullets`): numbers -> stats, dates -> timeline,
+numbered steps -> process, agenda title -> agenda, 2-4 short points -> cards; `style:` overrides. Also `compare`.
+Font size fits the text. Quality gate: `pmo qa <deck>` pictures only flagged slides; fix, re-run, max 2 rounds.
 Pictures: the user drops files in `decks/<deck>/refs/`. `image` = full picture; `image-text` = picture + bullets/text
 (`side: left|right`, `fit: cover|contain`); cover/closing/section take `background:` (dark veil, white text);
 `pmo logo <theme> <file>` puts a logo on every slide. Big files are shrunk and webp/gif converted automatically.

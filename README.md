@@ -67,7 +67,13 @@ decks/<deck>/slides/S01.yaml ...  หนึ่งไฟล์ต่อหน้�
 decks/<deck>/export/       ไฟล์ที่ส่งออก ชื่อเดียวต่อรูปแบบ เขียนทับ (ของเก่า 3 ชุดล่าสุดอยู่ใน export/archive/)
 themes/<name>/theme.json   ธีมที่ import จาก .pptx ของบริษัท หรือที่แก้เอง
 ```
-Layout ที่มี: cover, section, bullets (2–4 ข้อสั้นเป็นการ์ดอัตโนมัติ), two-col, image, image-text, chart (bar/column/line/pie), table, big-number, quote, closing
+Layout ที่มี: cover, section, bullets, two-col, compare (เปรียบเทียบ), timeline, process (ขั้นตอน), stats (ตัวเลขเด่นหลายตัว), agenda (วาระ), image, image-text, chart (bar/column/line/pie), table, big-number, quote, closing
+
+**เลือกหน้าตาให้เองจากเนื้อหา:** หน้า bullets ที่เขียนเป็น "ตัวเลข: คำอธิบาย" 2–4 ข้อ จะกลายเป็นตัวเลขเด่น, "Q1 2027: ..." 3–6 ข้อ เป็นไทม์ไลน์, "1. ขั้นตอน: รายละเอียด" เป็นขั้นตอนมีลูกศร, หัวข้อ "วาระวันนี้" เป็นรายการวาระ, 2–4 ข้อสั้นเป็นการ์ด ไม่ชอบแบบไหนบอกได้ เช่น "หน้า 4 ทำเป็นรายการธรรมดา"
+
+**ตรวจก่อนส่ง:** `pmo qa <deck>` ตรวจข้อความล้น ตัวอักษรเล็กเกิน ที่ว่างเยอะเกิน โลโก้ทับข้อความ สีจางอ่านยาก และตัวเลขที่ไม่มีที่มา แล้วทำภาพ**เฉพาะหน้าที่มีปัญหา**ให้ Claude ดูและแก้ ไม่เกิน 2 รอบ จึงไม่เปลือง token กับหน้าที่ดีอยู่แล้ว
+
+**ทุกการแก้สรุปกลับ 1 บรรทัด** เช่น `แก้หน้า 3 หัวข้อ: ยอดขาย -> ยอดขายโต 20%` ถ้าไม่ตรงที่ต้องการ บอก "ย้อนกลับ" ได้ทันที
 
 ### ใส่รูป
 วางไฟล์รูปไว้ใน `decks/<deck>/refs/` (.jpg .png .webp .gif หรือใส่ลิงก์ https ก็ได้) แล้วพิมพ์บอก เช่น
@@ -145,6 +151,13 @@ Type `/pmo:new-deck`, or just ask "make a 10-minute deck about our Q3 sales". Cl
 Say what you want: "slide 3 title: Sales grew every quarter", "make the chart on slide 3 a line chart",
 "add a summary slide before the last one", "change 'store' to 'branch' everywhere", "undo".
 You can also edit text in PowerPoint and say "pull my edits": the text goes back into the slide files.
+
+### Layouts that pick themselves
+A bullets slide written as 'number: label' x2-4 becomes big numbers, 'Q1 2027: ...' x3-6 a timeline,
+'1. step: detail' a process with arrows, an agenda title an agenda, 2-4 short points cards (`style:` overrides).
+Also `compare` (two panels with VS). `pmo qa <deck>` runs every check (overflow, small font, empty space, logo overlap,
+low contrast, numbers not in facts) and pictures only the flagged slides for Claude to fix, max 2 rounds.
+Every edit is confirmed in one plain line, e.g. `แก้หน้า 3 หัวข้อ: Sales -> Sales up 20%`.
 
 ### Pictures
 Drop pictures in `decks/<deck>/refs/` (.jpg .png .webp .gif, or an https link) and ask: "add a picture slide with office.jpg",

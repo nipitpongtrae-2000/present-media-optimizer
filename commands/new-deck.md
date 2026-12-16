@@ -23,7 +23,10 @@ Then, with as few calls as possible:
 - Data files -> `pmo digest <deck>`. Long text refs -> `researcher` subagent. Write facts.md (F1.. with source).
 - Show the outline as a short list (Sxx | layout | message, ~1 slide/minute) and ask with AskUserQuestion:
   OK สร้างเลย ⭐ / ขอแก้ (Other = type what to change).
-- On OK: `pmo layouts`, write all slide YAMLs (Write, up to 10 per call), then `pmo build` + `pmo check`;
-  fix only what check flags. 2–4 short points on a bullets slide are drawn as cards by themselves.
+- On OK: `pmo layouts`, write all slide YAMLs (Write, up to 10 per call), then `pmo build` + `pmo qa`;
+  fix only what qa flags, looking only at the pictures it makes, max 2 rounds.
+  Write content in its natural shape and the drawing follows: 'number: label' x2-4 -> big numbers,
+  'Q1 2027: ...' x3-6 -> timeline, '1. step: detail' -> process, agenda title -> agenda, 2-4 short points -> cards;
+  before/after -> layout compare; a photo + points -> image-text. Vary layouts; avoid 3 plain lists in a row.
   Then /pmo:preview (Artifact or HTML) instead of sending the .pptx, and one line on how to edit:
   "พิมพ์บอกได้เลย เช่น 'หน้า 3 หัวข้อ เปลี่ยนเป็น ...' หรือคอมเมนต์บนสไลด์ได้เลย พอใจแล้วบอก 'export' เลือกได้ PowerPoint / Google Slides / HTML".
