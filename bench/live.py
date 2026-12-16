@@ -85,16 +85,29 @@ def edit_prompt(case: Path, approach: str, request: str) -> str:
     return f"แก้สไลด์ deck.pptx ในโฟลเดอร์นี้: {request}\nไม่ต้องถามกลับ บันทึกทับ deck.pptx"
 
 
+def claude_exe() -> str | None:
+    """Path of the claude executable to run.
+
+    On Windows, npm installs claude as a .cmd shim, which subprocess cannot start without a shell
+    (and cmd.exe would mangle multi-line Thai prompts), so use the real claude.exe behind the shim."""
+    found = shutil.which("claude")
+    if found and found.lower().endswith((".cmd", ".bat")):
+        exe = Path(found).parent / "node_modules" / "@anthropic-ai" / "claude-code" / "bin" / "claude.exe"
+        return str(exe) if exe.exists() else None
+    return found
+
+
 def run_claude(prompt: str, cwd: Path, model: str, dry: bool) -> dict:
-    cmd = ["claude", "-p", prompt, "--output-format", "json", "--permission-mode", "acceptEdits",
+    cmd = [claude_exe() or "claude", "-p", prompt, "--output-format", "json", "--permission-mode", "acceptEdits",
            "--allowedTools", TOOLS]
     if model:
         cmd += ["--model", model]
     if dry:
-        print("  $", " ".join(cmd[:2]), repr(prompt[:70] + "…"), " ".join(cmd[3:]))
+        print("  $", "claude -p", repr(prompt[:70] + "…"), " ".join(cmd[3:]))
         return {}
     t = time.time()
-    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=1800)
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", stdin=subprocess.DEVNULL, timeout=1800)
     try:
         data = json.loads(p.stdout)
     except json.JSONDecodeError:
@@ -124,7 +137,9 @@ def main():
 
     if not CASES.exists():
         sys.exit("no cases yet: run  python bench/cases.py  first")
-    if not a.dry_run and not shutil.which("claude"):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # Thai Windows consoles (cp874) cannot print "·"
+    if not a.dry_run and not claude_exe():
         sys.exit("claude CLI not found: install Claude Code first")
     cases = [CASES / c for c in a.cases] if a.cases else sorted(p for p in CASES.iterdir() if p.is_dir())
     rows = []
