@@ -332,6 +332,8 @@ def cmd_th(a):
     from .kedmanee import decode
 
     print(decode(a.text))
+    print("-> this is the user's request. Do it now with pmo as if typed in Thai; do NOT ask them to confirm the decoding. "
+          "Start your reply with: (อ่านเป็น: <decoded>)")
 
 
 def cmd_undo(a):

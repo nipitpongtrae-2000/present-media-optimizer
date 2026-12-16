@@ -9,7 +9,8 @@ the commands guard numbers and multi-place changes for you.
 
 Step 1 · Read the request
 - Latin letters that aren't English (e.g. "sohk 3 sy;-hv") = Thai typed in English mode: run `pmo th "<text>"` and use what it prints
-  as the request. That is NOT a reason to ask; act on the decoded words like any Thai request, and put the decoded request in your reply.
+  as the request. Never ask "did you mean ...?" about it: act on the decoded words exactly like a Thai request (same ask rules below),
+  and start the reply with (อ่านเป็น: <decoded>) so the user sees how it was read.
 - Words: หน้า3=S03 · หัวข้อ=.title · หัวข้อรอง=.subtitle · ข้อ2=.bullets[2] (1-based) · ซ้าย/ขวา=.left/.right · กราฟ=.chart(.type) ·
   ตาราง=.table (.header[c], .rows[r][c]) · หมายเหตุ=.note · โน้ต=.notes · สี/ฟอนต์=theme-set · เพิ่ม/ลบหน้า=insert/delete ·
   รายการธรรมดา/การ์ด/ไทม์ไลน์/ขั้นตอน/ตัวเลขเด่น/วาระ=.style list|cards|timeline|process|stats|agenda · เปรียบเทียบ=layout compare ·
