@@ -15,7 +15,10 @@ from . import fit
 from . import theme as th
 from .deck import Deck
 from .layouts import LAYOUTS, card_boxes, scaled
-from .render import _split, card_size, hero_shapes, list_size, table_layout, _is_number
+from . import images
+from .layouts import image_text_boxes
+from .render import (_split, card_size, hero_shapes, list_size, table_layout, _is_number,
+                     ON_PHOTO, VEIL, logo_box, logo_path)
 
 E = _h.escape
 
@@ -43,6 +46,21 @@ class Canvas:
 
     def rect(self, box, role, extra=""):
         self.add(f'<i class="r" style="{self.pos(box)};background:{self.c(role)};{extra}"></i>')
+
+    def picture(self, addr, box, deck_dir, ref, mode="contain"):
+        try:
+            p = images.prepare(deck_dir, ref)
+        except images.ImageError as e:
+            self.rect(box, "surface")
+            self.text(addr, box, f"[รูป] {e}", self.t["sizes"]["small"], "muted", align="center", anchor="middle")
+            return
+        self.add(self.img(box, images.data_uri(p), mode, addr))
+
+    def img(self, box, uri, mode="contain", addr=None, alt=""):
+        # the box is a div: percentage heights on an <img> itself follow its own aspect ratio in some browsers
+        da = f' data-addr="{addr}"' if addr else ""
+        return (f'<div class="r"{da} style="{self.pos(box)}"><img src="{uri}" alt="{alt}" '
+                f'style="width:100%;height:100%;object-fit:{mode};display:block"></div>')
 
     def text(self, addr, box, value, size, role="text", bold=False, kind="body", align="left", anchor="top"):
         if value in (None, ""):
@@ -196,13 +214,19 @@ def slide_html(sid, data, theme, deck_dir, number):
     boxes = LAYOUTS[layout]["boxes"]
     bg = "bg"
     n = lambda el: f"{sid}.{el}"  # noqa: E731
+    photo = layout in ("cover", "closing", "section") and data.get("background")
+    if photo:
+        full = (0, 0, 13.333, 7.5)
+        cv.picture(n("background"), full, deck_dir, data["background"], "cover")
+        cv.rect(full, VEIL[0], f"opacity:{VEIL[1] / 100}")
     if layout in ("cover", "closing"):
-        for kind, box, fill, alpha in hero_shapes(t):
-            extra = ("border-radius:50%;" if kind == "oval" else "") + (f"opacity:{alpha / 100}" if alpha else "")
-            cv.rect(box, fill, extra)
+        if not photo:
+            for kind, box, fill, alpha in hero_shapes(t):
+                extra = ("border-radius:50%;" if kind == "oval" else "") + (f"opacity:{alpha / 100}" if alpha else "")
+                cv.rect(box, fill, extra)
         cv.rect((0.6, 2.3 if layout == "cover" else 2.7, 0.12, 1.5), "accent")
-        cv.text(n("title"), boxes["title"], data.get("title"), S["cover"], "primary", True, "heading", anchor="middle")
-        cv.text(n("subtitle"), boxes["subtitle"], data.get("subtitle"), S["body"], "muted")
+        cv.text(n("title"), boxes["title"], data.get("title"), S["cover"], ON_PHOTO if photo else "primary", True, "heading", anchor="middle")
+        cv.text(n("subtitle"), boxes["subtitle"], data.get("subtitle"), S["body"], ON_PHOTO if photo else "muted")
     elif layout == "section":
         bg = "primary"
         cv.text(n("title"), boxes["title"], data.get("title"), S["cover"], "on_primary", True, "heading", anchor="bottom")
@@ -227,13 +251,16 @@ def slide_html(sid, data, theme, deck_dir, number):
             for side, col in cols.items():
                 _bullets(cv, n(side), boxes[side], col.get("bullets"), col.get("heading"), size, item_addr=n(f"{side}.bullets"))
         elif layout == "image":
-            p = deck_dir / data["image"]
-            if p.exists():
-                mime = "image/png" if p.suffix.lower() == ".png" else "image/jpeg"
-                b64 = base64.b64encode(p.read_bytes()).decode()
-                cv.add(f'<img class="t" data-addr="{n("image")}" style="{cv.pos(boxes["image"])};object-fit:contain" '
-                       f'src="data:{mime};base64,{b64}" alt="">')
+            cv.picture(n("image"), boxes["image"], deck_dir, data["image"], data.get("fit", "contain"))
             cv.text(n("caption"), boxes["caption"], data.get("caption"), S["small"], "muted", align="center")
+        elif layout == "image-text":
+            b = image_text_boxes(data)
+            cv.picture(n("image"), b["image"], deck_dir, data["image"], data.get("fit", "cover"))
+            cv.text(n("caption"), b["caption"], data.get("caption"), S["small"], "muted", align="center")
+            if data.get("bullets"):
+                _bullets(cv, n("bullets"), b["bullets"], data["bullets"], item_addr=n("bullets"))
+            elif data.get("text"):
+                cv.text(n("text"), b["bullets"], data["text"], list_size(t, b["bullets"], [data["text"]]), anchor="middle")
         elif layout == "chart":
             _chart_svg(cv, n("chart"), boxes["chart"], data["chart"])
             cv.text(n("note"), boxes["note"], data.get("note"), S["small"], "muted")
@@ -243,6 +270,11 @@ def slide_html(sid, data, theme, deck_dir, number):
         elif layout == "big-number":
             cv.text(n("number"), boxes["number"], data.get("number"), S["big_number"], "accent", True, "heading", "center", "bottom")
             cv.text(n("label"), boxes["label"], data.get("label"), S["body"], "text", align="center")
+    lp = logo_path(t)
+    if lp:
+        lb = logo_box(t, layout, images.size(lp))
+        if lb:
+            cv.add(cv.img(lb, images.data_uri(lp), alt="logo"))
     if layout not in ("cover", "section", "closing"):
         cv.text(f"{sid}.page", (12.1, 6.95, 0.7, 0.4), str(number), S["small"], "muted", align="right")
     notes = f'<p class="notes">โน้ตผู้พูด: {E(str(data["notes"]))}</p>' if data.get("notes") else ""

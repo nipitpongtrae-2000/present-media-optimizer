@@ -6,14 +6,16 @@ render.py draws these boxes; check.py uses the same boxes to estimate text overf
 
 TITLE = (0.6, 0.4, 12.13, 1.0)
 BODY = (0.6, 1.6, 12.13, 5.3)
+IMG = "picture: refs/photo.jpg, a file name in refs/, or an https link (.jpg .png .webp .gif; big ones are shrunk)"
 
 LAYOUTS = {
     "cover": {
-        "fields": {"title": "main title", "subtitle": "optional: presenter / date / tagline"},
+        "fields": {"title": "main title", "subtitle": "optional: presenter / date / tagline",
+                   "background": "optional picture behind the whole slide (text turns white on a dark veil)"},
         "boxes": {"title": (0.9, 1.9, 7.4, 2.4), "subtitle": (0.9, 4.4, 7.4, 1.0)},
     },
     "section": {
-        "fields": {"title": "section name", "subtitle": "optional one line"},
+        "fields": {"title": "section name", "subtitle": "optional one line", "background": "optional picture"},
         "boxes": {"title": (0.9, 2.7, 11.5, 1.4), "subtitle": (0.9, 4.2, 11.5, 0.8)},
     },
     "bullets": {
@@ -27,8 +29,16 @@ LAYOUTS = {
         "boxes": {"title": TITLE, "left": (0.6, 1.6, 5.9, 5.3), "right": (6.83, 1.6, 5.9, 5.3)},
     },
     "image": {
-        "fields": {"title": "message", "image": "path relative to the deck folder", "caption": "optional"},
+        "fields": {"title": "message", "image": IMG, "caption": "optional",
+                   "fit": "optional: contain (whole picture, default) | cover (fill the box, trims edges)"},
         "boxes": {"title": TITLE, "image": (0.6, 1.6, 12.13, 4.8), "caption": (0.6, 6.5, 12.13, 0.5)},
+    },
+    "image-text": {
+        "fields": {"title": "message", "image": IMG, "bullets": "list, max 5 (or text: one paragraph)",
+                   "side": "optional: left (picture on the left, default) | right",
+                   "fit": "optional: cover (fill, default) | contain", "caption": "optional, under the picture"},
+        "boxes": {"title": TITLE, "image": (0.6, 1.6, 5.9, 4.85), "caption": (0.6, 6.5, 5.9, 0.45),
+                  "bullets": (6.93, 1.6, 5.8, 5.3)},
     },
     "chart": {
         "fields": {
@@ -51,7 +61,8 @@ LAYOUTS = {
         "boxes": {"quote": (1.2, 1.8, 10.9, 3.2), "by": (1.2, 5.1, 10.9, 0.6)},
     },
     "closing": {
-        "fields": {"title": "e.g. ขอบคุณ / next step", "subtitle": "optional contact or call to action"},
+        "fields": {"title": "e.g. ขอบคุณ / next step", "subtitle": "optional contact or call to action",
+                   "background": "optional picture behind the whole slide"},
         "boxes": {"title": (0.9, 2.2, 7.4, 1.9), "subtitle": (0.9, 4.3, 7.4, 1.0)},
     },
 }
@@ -80,6 +91,22 @@ def card_boxes(n, text_h=None):
         x = x0 + i * (cw + gap)
         out.append(((x, y0, cw, h), (x + 0.3, y0 + 0.35, cw - 0.6, 0.8), (x + 0.3, y0 + 1.3, cw - 0.6, h - 1.6)))
     return out
+
+
+def mirror(box):
+    """Same box on the other side of the slide (image-text with side: right)."""
+    x, y, w, h = box
+    return (13.333 - x - w, y, w, h)
+
+
+def image_text_boxes(data):
+    b = dict(LAYOUTS["image-text"]["boxes"])
+    if data.get("side") == "right":
+        for k in ("image", "caption", "bullets"):
+            b[k] = mirror(b[k])
+    if not data.get("caption"):
+        b["image"] = b["image"][:3] + (5.3,)
+    return b
 
 
 def scaled(box, theme):

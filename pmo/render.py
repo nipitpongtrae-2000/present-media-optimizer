@@ -11,9 +11,10 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 from . import fit
+from . import images
 from . import theme as th
 from .deck import Deck
-from .layouts import LAYOUTS, SIZE_ROLE, card_boxes, scaled
+from .layouts import LAYOUTS, SIZE_ROLE, card_boxes, image_text_boxes, scaled
 
 CHART_TYPES = {
     "bar": XL_CHART_TYPE.BAR_CLUSTERED,
@@ -267,15 +268,20 @@ def draw(slide, sid, data, theme, deck_dir):
     boxes = LAYOUTS[layout]["boxes"]
     n = lambda el: f"{sid}.{el}"  # noqa: E731  shape names match edit addresses
 
+    photo = layout in ("cover", "closing", "section") and data.get("background")
+    if photo:
+        backdrop(slide, sid, theme, deck_dir, data["background"])
     if layout in ("cover", "closing"):
-        hero_art(slide, sid, theme)
+        if not photo:
+            hero_art(slide, sid, theme)
         rect(slide, n("bar"), (0.6, 2.3 if layout == "cover" else 2.7, 0.12, 1.5), theme, "accent")
         text(slide, n("title"), boxes["title"], theme, data.get("title"), size_role="cover",
-             color="primary", kind="heading", bold=True, anchor=MSO_ANCHOR.MIDDLE)
-        text(slide, n("subtitle"), boxes["subtitle"], theme, data.get("subtitle"), color="muted")
+             color=ON_PHOTO if photo else "primary", kind="heading", bold=True, anchor=MSO_ANCHOR.MIDDLE)
+        text(slide, n("subtitle"), boxes["subtitle"], theme, data.get("subtitle"), color=ON_PHOTO if photo else "muted")
         return
     if layout == "section":
-        background(slide, theme, "primary")
+        if not photo:
+            background(slide, theme, "primary")
         text(slide, n("title"), boxes["title"], theme, data.get("title"), size_role="cover",
              color="on_primary", kind="heading", bold=True, anchor=MSO_ANCHOR.BOTTOM)
         text(slide, n("subtitle"), boxes["subtitle"], theme, data.get("subtitle"), color="on_primary")
@@ -306,9 +312,24 @@ def draw(slide, sid, data, theme, deck_dir):
         for side, col in cols.items():
             bullets(slide, n(side), boxes[side], theme, col.get("bullets"), heading=col.get("heading"), size=size)
     elif layout == "image":
-        _picture(slide, n("image"), boxes["image"], theme, deck_dir / data["image"])
+        _picture(slide, n("image"), boxes["image"], theme, deck_dir, data["image"], data.get("fit", "contain"))
         text(slide, n("caption"), boxes["caption"], theme, data.get("caption"), size_role="small",
              color="muted", align=PP_ALIGN.CENTER)
+    elif layout == "image-text":
+        b = image_text_boxes(data)
+        _picture(slide, n("image"), b["image"], theme, deck_dir, data["image"], data.get("fit", "cover"))
+        text(slide, n("caption"), b["caption"], theme, data.get("caption"), size_role="small",
+             color="muted", align=PP_ALIGN.CENTER)
+        if data.get("bullets"):
+            bullets(slide, n("bullets"), b["bullets"], theme, data["bullets"])
+        elif data.get("text"):
+            t = text(slide, n("text"), b["bullets"], theme, data["text"], anchor=MSO_ANCHOR.MIDDLE)
+            size = list_size(theme, b["bullets"], [data["text"]])
+            for para in t.text_frame.paragraphs:
+                para.line_spacing = 1.2
+                for r in para.runs:
+                    r.font.size = Pt(size)
+            _autofit(t.text_frame)
     elif layout == "chart":
         _chart(slide, n("chart"), boxes["chart"], theme, data["chart"])
         text(slide, n("note"), boxes["note"], theme, data.get("note"), size_role="small", color="muted")
@@ -321,17 +342,80 @@ def draw(slide, sid, data, theme, deck_dir):
         text(slide, n("label"), boxes["label"], theme, data.get("label"), color="text", align=PP_ALIGN.CENTER)
 
 
-def _picture(slide, name, box, theme, path):
-    from PIL import Image
-
+def _picture(slide, name, box, theme, deck_dir, ref, mode="contain"):
+    """A picture in box. mode contain = whole picture centred; cover = fill the box, trim the edges.
+    A missing or unusable file draws a grey placeholder with the reason (pmo check reports it too)."""
     x, y, w, h = scaled(box, theme)
-    with Image.open(path) as im:
-        iw, ih = im.size
-    ratio = min(w / iw, h / ih)
-    pw, ph = iw * ratio, ih * ratio
-    pic = slide.shapes.add_picture(str(path), Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2),
-                                   Inches(pw), Inches(ph))
+    try:
+        path = images.prepare(Path(deck_dir), ref)
+    except images.ImageError as e:
+        ph = slide.shapes.add_shape(1, Inches(x), Inches(y), Inches(w), Inches(h))
+        ph.name = name
+        ph.fill.solid()
+        ph.fill.fore_color.rgb = _rgb(theme, "surface")
+        ph.line.fill.background()
+        ph.text_frame.text = f"[รูป] {e}"
+        ph.text_frame.paragraphs[0].runs[0].font.size = Pt(theme["sizes"]["small"])
+        ph.text_frame.paragraphs[0].runs[0].font.color.rgb = _rgb(theme, "muted")
+        return None
+    px, py, pw, ph_, crop = images.place((x, y, w, h), images.size(path), mode)
+    pic = slide.shapes.add_picture(str(path), Inches(px), Inches(py), Inches(pw), Inches(ph_))
+    pic.crop_left, pic.crop_top, pic.crop_right, pic.crop_bottom = crop
     pic.name = name
+    return pic
+
+
+ON_PHOTO = "FFFFFF"
+VEIL = ("0B1220", 55)  # colour, opacity % of the dark layer over a background picture
+
+
+def backdrop(slide, sid, theme, deck_dir, ref):
+    """Full-slide picture (cover/closing/section background) with a dark veil so white text reads."""
+    w, h = theme.get("size_in", [13.333, 7.5])
+    _picture(slide, f"{sid}.background", (0, 0, 13.333, 7.5), theme, deck_dir, ref, "cover")
+    veil = rect(slide, f"{sid}.veil", (0, 0, 13.333, 7.5), theme, VEIL[0])
+    _alpha(veil, VEIL[1])
+
+
+LOGO_POS = {  # where theme.logo goes: (x, y) of the box corner in 16:9 inches, box h
+    "bottom-left": (0.6, 6.92, 0.42), "bottom-right": (11.4, 6.92, 0.42), "top-right": (None, 0.25, 0.5),
+}
+
+
+def logo_box(theme, layout, img_wh):
+    """Box for the theme logo on a slide, or None. Cover/closing: top-left, bigger. Section: none.
+    Others: theme logo_pos (default bottom-left; page number sits bottom-right)."""
+    if layout == "section":
+        return None
+    iw, ih = img_wh
+    if layout in ("cover", "closing"):
+        lh = 0.75
+        return (0.9, 0.6, min(lh * iw / ih, 3.5), lh)
+    x, y, lh = LOGO_POS.get(theme.get("logo_pos", "bottom-left"), LOGO_POS["bottom-left"])
+    lw = min(lh * iw / ih, 2.2)
+    if x is None:
+        x = 12.73 - lw
+    if theme.get("logo_pos") == "bottom-right":
+        x = 11.9 - lw
+    return (x, y, lw, lh)
+
+
+def logo_path(theme):
+    if not theme.get("logo"):
+        return None
+    p = Path(theme["_dir"]) / theme["logo"]
+    return p if p.exists() else None
+
+
+def logo(slide, sid, theme, layout):
+    p = logo_path(theme)
+    if not p:
+        return
+    box = logo_box(theme, layout, images.size(p))
+    if box:
+        x, y, w, h = scaled(box, theme)
+        pic = slide.shapes.add_picture(str(p), Inches(x), Inches(y), Inches(w), Inches(h))
+        pic.name = f"{sid}.logo"
 
 
 def _chart(slide, name, box, theme, spec):
@@ -483,6 +567,7 @@ def build(deck: Deck, out=None, autofit=True, web_fonts=False) -> Path:
         if not theme.get("template"):
             background(slide, theme, "bg")
         draw(slide, sid, data, theme, deck.path)
+        logo(slide, sid, theme, data["layout"])
         if data["layout"] not in ("cover", "section", "closing"):
             text(slide, f"{sid}.page", (12.1, 6.95, 0.7, 0.4), theme, str(i), size_role="small",
                  color="muted", align=PP_ALIGN.RIGHT)

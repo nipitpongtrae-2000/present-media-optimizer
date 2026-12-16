@@ -67,7 +67,16 @@ decks/<deck>/slides/S01.yaml ...  หนึ่งไฟล์ต่อหน้�
 decks/<deck>/export/       ไฟล์ที่ส่งออก ชื่อเดียวต่อรูปแบบ เขียนทับ (ของเก่า 3 ชุดล่าสุดอยู่ใน export/archive/)
 themes/<name>/theme.json   ธีมที่ import จาก .pptx ของบริษัท หรือที่แก้เอง
 ```
-Layout ที่มี: cover, section, bullets (2–4 ข้อสั้นเป็นการ์ดอัตโนมัติ), two-col, image, chart (bar/column/line/pie), table, big-number, quote, closing
+Layout ที่มี: cover, section, bullets (2–4 ข้อสั้นเป็นการ์ดอัตโนมัติ), two-col, image, image-text, chart (bar/column/line/pie), table, big-number, quote, closing
+
+### ใส่รูป
+วางไฟล์รูปไว้ใน `decks/<deck>/refs/` (.jpg .png .webp .gif หรือใส่ลิงก์ https ก็ได้) แล้วพิมพ์บอก เช่น
+- "เพิ่มหน้ารูป office.jpg หลังหน้า 3" → หน้ารูปเต็ม (`layout: image`) มีหัวข้อและคำบรรยาย
+- "หน้า 4 ใส่รูป team.jpg ไว้ซ้าย ข้อความขวา" → `layout: image-text` (`side: right` ให้รูปไปขวา, `fit: contain` ถ้าไม่อยากให้ตัดขอบรูป)
+- "ใช้ cover.jpg เป็นพื้นหลังหน้าปก" → `background:` ใช้ได้กับหน้าปก หน้าปิด และหน้าคั่นบท ตัวหนังสือเปลี่ยนเป็นสีขาวบนชั้นมืดให้อ่านง่าย
+- "ใส่โลโก้ logo.png ทุกหน้า" → `pmo logo <theme> logo.png` โลโก้อยู่มุมซ้ายล่างของทุกหน้า และมุมซ้ายบนของหน้าปกกับหน้าปิด (`--pos bottom-right|top-right` เปลี่ยนตำแหน่ง, `pmo logo <theme> none` เอาออก)
+
+รูปใหญ่จะถูกย่อเหลือด้านยาว 1920px ให้อัตโนมัติ (ไฟล์ต้นฉบับไม่ถูกแก้) .pptx และ preview จึงไม่หนัก ยังไม่รองรับ .svg ให้แปลงเป็น PNG ก่อน รูปติดไปทั้ง PowerPoint, HTML และ Google Slides
 ธีมในตัว: `default`, `pitch-dark`, `mockco` (ตัวอย่างธีมที่ import จากเทมเพลต .pptx) · import ธีมบริษัท: `pmo import-theme company.pptx acme`
 
 ### ทำงานให้หลายบริษัท
@@ -136,6 +145,13 @@ Type `/pmo:new-deck`, or just ask "make a 10-minute deck about our Q3 sales". Cl
 Say what you want: "slide 3 title: Sales grew every quarter", "make the chart on slide 3 a line chart",
 "add a summary slide before the last one", "change 'store' to 'branch' everywhere", "undo".
 You can also edit text in PowerPoint and say "pull my edits": the text goes back into the slide files.
+
+### Pictures
+Drop pictures in `decks/<deck>/refs/` (.jpg .png .webp .gif, or an https link) and ask: "add a picture slide with office.jpg",
+"slide 4: team.jpg on the left, text on the right" (`layout: image-text`, `side: right`, `fit: contain`),
+"use cover.jpg as the cover background" (`background:` on cover, closing and section slides; white text on a dark veil),
+"put logo.png on every slide" (`pmo logo <theme> logo.png`, `--pos bottom-right|top-right`, `none` removes it).
+Big pictures are shrunk to 1920px on the long side (originals untouched). SVG isn't supported; export it as PNG.
 
 ### Why it uses fewer tokens
 - Claude never writes slide code. A slide is a short YAML file (layout + text); `pmo` renders .pptx and HTML from it.

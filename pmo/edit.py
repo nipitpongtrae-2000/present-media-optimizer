@@ -75,7 +75,7 @@ def get(deck: Deck, address: str):
     return node
 
 
-TEXT_KEYS = {"title", "subtitle", "caption", "note", "label", "number", "quote", "by", "heading", "notes"}
+TEXT_KEYS = {"title", "subtitle", "caption", "note", "label", "number", "quote", "by", "heading", "notes", "text"}
 
 
 def _value(raw: str, path):

@@ -5,6 +5,7 @@ import unicodedata
 from pathlib import Path
 
 from . import fit
+from . import images
 from . import theme as th
 from .deck import Deck, texts
 from .layouts import LAYOUTS, SIZE_ROLE, card_boxes, scaled
@@ -76,6 +77,8 @@ def _overflow(sid, data, theme):
             issues.append(f"{sid}.bullets – card text too long – shorten the points, or set style: list")
     elif data.get("bullets"):
         fits("bullets", [str(b) for b in data["bullets"]], sizes["body"], 1.7)
+    if data.get("text") and "bullets" in boxes:
+        fits("bullets", str(data["text"]).split("\n"), sizes["body"], 1.2)
     for side in ("left", "right"):
         col = data.get(side)
         if isinstance(col, list):
@@ -95,7 +98,7 @@ def check_slide(deck: Deck, sid: str, data: dict, theme: dict, fact_numbers):
     if layout not in LAYOUTS:
         return [f"{sid}.layout – unknown layout '{layout}' – use one of: {', '.join(LAYOUTS)}"]
     required = {"bullets": ["title", "bullets"], "chart": ["title", "chart"], "table": ["title", "table"],
-                "image": ["title", "image"], "big-number": ["number", "label"], "quote": ["quote"],
+                "image": ["title", "image"], "image-text": ["title", "image"], "big-number": ["number", "label"], "quote": ["quote"],
                 "two-col": ["title", "left", "right"]}.get(layout, ["title"])
     for field in required:
         if not data.get(field):
@@ -105,8 +108,14 @@ def check_slide(deck: Deck, sid: str, data: dict, theme: dict, fact_numbers):
     for key in ("bullets",):
         if len(data.get(key) or []) > MAX_BULLETS:
             issues.append(f"{sid}.bullets – {len(data[key])} bullets (max {MAX_BULLETS}) – split the slide")
-    if layout == "image" and not (deck.path / data["image"]).exists():
-        issues.append(f"{sid}.image – file not found: {data['image']}")
+    for key in ("image", "background"):
+        if data.get(key):
+            try:
+                images.resolve(deck.path, data[key])
+            except images.ImageError as e:
+                issues.append(f"{sid}.{key} – {e}")
+    if layout == "image-text" and not (data.get("bullets") or data.get("text")):
+        issues.append(f"{sid}.bullets – missing (or give text:)")
     if layout == "chart":
         cats = data["chart"].get("categories") or []
         for name, values in (data["chart"].get("series") or {}).items():

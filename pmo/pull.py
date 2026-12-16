@@ -14,7 +14,7 @@ from pptx.oxml.ns import qn
 from .deck import Deck
 from .edit import _log, snapshot
 
-SCALAR = ("title", "subtitle", "caption", "note", "label", "number", "quote", "by")
+SCALAR = ("title", "subtitle", "caption", "note", "label", "number", "quote", "by", "text")
 
 
 def _level(p):

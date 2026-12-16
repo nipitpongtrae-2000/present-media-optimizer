@@ -45,7 +45,7 @@ class Deck:
 
 def texts(data: dict):
     """Yield (element_address, text) for every piece of text on a slide."""
-    for key in ("title", "subtitle", "caption", "note", "label", "number", "quote", "by"):
+    for key in ("title", "subtitle", "caption", "note", "label", "number", "quote", "by", "text"):
         if data.get(key):
             yield key, str(data[key])
     for i, b in enumerate(data.get("bullets") or [], start=1):

@@ -203,6 +203,33 @@ def cmd_theme_set(a):
         _after_edit(Deck(a.deck), [])
 
 
+def cmd_logo(a):
+    """Put a logo on every slide of a theme: copied into the theme as logo.png (shrunk, any format PIL reads)."""
+    import json
+
+    from PIL import Image
+
+    path = th.writable(a.theme)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if a.file in ("none", "off"):
+        data.pop("logo", None)
+        print(f"{a.theme}: logo removed")
+    else:
+        if Path(a.file).suffix.lower() == ".svg":
+            sys.exit("SVG isn't supported: export the logo as PNG first")
+        with Image.open(a.file) as im:
+            im = im.convert("RGBA")
+            im.thumbnail((800, 800))
+            im.save(path.parent / "logo.png", optimize=True)
+        data["logo"] = "logo.png"
+        if a.pos:
+            data["logo_pos"] = a.pos
+        print(f"{a.theme}: logo set ({data.get('logo_pos', 'bottom-left')}; cover/closing top-left)")
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    if a.deck:
+        _after_edit(Deck(a.deck), [])
+
+
 def cmd_digest(a):
     from .digest import run
 
@@ -266,6 +293,7 @@ def main(argv=None):
     s = sub.add_parser("insert", help="insert slide: insert <deck> S07 '{layout: bullets, ...}'"); s.add_argument("deck"); s.add_argument("after"); s.add_argument("value"); s.set_defaults(f=cmd_insert)
     s = sub.add_parser("delete", help="delete a slide and renumber"); s.add_argument("deck"); s.add_argument("sid"); s.set_defaults(f=cmd_delete)
     s = sub.add_parser("theme-set", help="theme-set <theme> colors.primary 047857 [--deck d]"); s.add_argument("theme"); s.add_argument("key"); s.add_argument("value"); s.add_argument("--deck"); s.set_defaults(f=cmd_theme_set)
+    s = sub.add_parser("logo", help="logo <theme> <file.png|none> [--pos bottom-left|bottom-right|top-right] [--deck d]"); s.add_argument("theme"); s.add_argument("file"); s.add_argument("--pos", choices=["bottom-left", "bottom-right", "top-right"]); s.add_argument("--deck"); s.set_defaults(f=cmd_logo)
     s = sub.add_parser("digest", help="summarise refs/ data with code -> refs/_digest.md"); s.add_argument("deck"); s.set_defaults(f=cmd_digest)
     s = sub.add_parser("find", help="find element addresses by text"); s.add_argument("deck"); s.add_argument("text"); s.set_defaults(f=cmd_find)
     s = sub.add_parser("undo", help="undo the last set/insert/delete/theme-set"); s.add_argument("deck"); s.set_defaults(f=cmd_undo)

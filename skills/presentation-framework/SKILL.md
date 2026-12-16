@@ -28,6 +28,10 @@ The first `pmo` run installs its Python libraries once (needs Python 3.9+); tell
 8. All state is in the deck folder: start a fresh session for editing (`/clear`) and nothing is lost.
 
 Bullets slides with 2-4 short flat points render as cards by themselves (`style: list` to keep a list); font size fits the text.
+Pictures: the user drops files in `decks/<deck>/refs/`. `image` = full picture; `image-text` = picture + bullets/text
+(`side: left|right`, `fit: cover|contain`); cover/closing/section take `background:` (dark veil, white text);
+`pmo logo <theme> <file>` puts a logo on every slide. Big files are shrunk and webp/gif converted automatically.
+Never open picture files to read them; ask the user what a picture shows if it matters.
 
 ## Deck folder
 brief.md (`theme:`) · refs/ (+ `_digest.md`) · facts.md (F1.. with source) · slides/Sxx.yaml · CHANGELOG.md · build/<deck>.pptx
