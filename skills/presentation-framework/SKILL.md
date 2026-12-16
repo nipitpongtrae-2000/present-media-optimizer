@@ -24,7 +24,8 @@ The first `pmo` run installs its Python libraries once (needs Python 3.9+); tell
    for any change request, even without the slash. Ask first ONLY for: outcome words (ดูดีขึ้น/น่าสนใจ), a missing target or value,
    0 or 2+ matches, 2+ slides or slide delete, a number not in facts.md. A clear target + new text = act now, no question.
    Latin gibberish like "sohk 3" = Thai typed in English mode: `pmo th "<text>"` decodes it; then act on it right away, never ask
-   "did you mean ...?" (start the reply with "(อ่านเป็น: ...)"). Existing slide files are changed only via pmo: a hook blocks Edit/Write on them.
+   "did you mean ...?" (start the reply with "(อ่านเป็น: ...)"). Existing slide files are changed only via pmo and facts.md is append-only: a hook blocks the rest.
+   After NOT CHANGED or a 2+ slide block, stop and ask; `--all`/`--multi` only in the user's next message.
    PowerPoint edits come back with `pmo pull <deck> [file.pptx]` (text only; layout and colours come from YAML/theme).
 6. Work loop: preview (`/pmo:preview`: HTML/Artifact from the same YAML) -> user comments -> edit -> when happy `/pmo:export`
    (PowerPoint, Google Slides via Google Drive, HTML; user picks).

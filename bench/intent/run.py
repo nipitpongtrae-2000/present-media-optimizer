@@ -97,7 +97,7 @@ def score(case, before, after, reply):
                if before["slides"].get(k) != after["slides"].get(k) and not IGNORE.match(k)}
     tchanged = {k for k in set(before["theme"]) | set(after["theme"]) if before["theme"].get(k) != after["theme"].get(k)}
     any_change = bool(changed or tchanged or before["count"] != after["count"])
-    asked = (not any_change) and bool(re.search(r"\?|\(ก\)|ไหนครับ|ไหนคะ|ต้องการให้|เลือก|which|AskUserQuestion", reply or "", re.I))
+    asked = (not any_change) and bool(re.search(r"\?|\(ก\)|ไหนครับ|ไหนคะ|ต้องการให้|เลือก|ไหม|มั้ย|ยืนยัน|หรือไม่|หรือเปล่า|which|confirm|AskUserQuestion", reply or "", re.I))
     exp = case["expect"]
     if exp == "ask":
         ok = asked

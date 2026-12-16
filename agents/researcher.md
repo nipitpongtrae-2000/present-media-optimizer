@@ -23,5 +23,5 @@ Write/append `facts.md`:
 | Region | 2025 | 2026 |
 ```
 Rules: one fact per line, keep exact numbers and units, always cite the source, no opinions,
-max ~60 facts. Never rewrite existing fact ids; append new ones.
+max ~60 facts. facts.md is append-only (a hook blocks changes to existing lines): add new sources/facts at the end with Edit.
 Reply with one line: how many sources and facts were added.
