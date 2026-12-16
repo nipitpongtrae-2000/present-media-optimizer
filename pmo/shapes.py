@@ -65,9 +65,31 @@ def style_of(data: dict) -> str:
     return "list"
 
 
+def _orphans(items, size, w, detail_drop=4):
+    w = w - 0.1  # real text width (box minus insets): where the lines will actually break
+    return any(fit.orphan(head, size, w, True) or (detail and fit.orphan(detail, size - detail_drop, w))
+               for head, detail in items)
+
+
 def _fit_items(items, w, h, lo, hi, detail_drop=4):
-    """One font size for all items: head at size, detail at size - detail_drop, all fit in w x h."""
+    """One font size for all items: head at size, detail at size - detail_drop, all fit in w x h.
+    Prefers a size where no line ends with a lone tiny piece (a word that looks broken)."""
+    first = None
     for size in range(int(hi), int(lo) - 1, -1):
+        if _fits_at(items, w, h, size, detail_drop):
+            first = first or size
+            if not _orphans(items, size, w, detail_drop):
+                return size
+            if size <= first - 3:          # don't shrink more than 3pt just to move a word
+                break
+    if first:
+        return first
+    FIT["ok"] = False
+    return int(lo)
+
+
+def _fits_at(items, w, h, size, detail_drop=4):
+    if True:
         ok = True
         for it in items:
             head, detail = it
@@ -77,10 +99,7 @@ def _fit_items(items, w, h, lo, hi, detail_drop=4):
             if need > h * 72 * 0.9:
                 ok = False
                 break
-        if ok:
-            return size
-    FIT["ok"] = False
-    return int(lo)
+        return ok
 
 
 def _need_in(pairs, size, w, detail_drop=4):
@@ -131,11 +150,36 @@ def timeline(sid, theme, items):
     return out, size
 
 
+def process_rows(sid, theme, pairs):
+    """5-6 steps (or long ones): one row per step down the slide, number circles joined by a line,
+    head on the left, detail beside it. Wide text boxes: no squeezed columns, no broken words."""
+    body = theme["sizes"]["body"]
+    n = len(pairs)
+    rh = min(1.15, (Y1 - Y0) / n)
+    top = Y0 + ((Y1 - Y0) - rh * n) / 2
+    d = min(0.62, rh * 0.62)
+    tw = X1 - X0 - 1.25
+    size = _fit_items(pairs, tw / 0.85, rh - 0.12, body - 6, body, detail_drop=4)
+    out = [{"kind": "rect", "box": (X0 + d / 2 - 0.02, top + rh / 2, 0.04, rh * (n - 1)), "fill": "primary", "alpha": 30}]
+    for i, (head, detail) in enumerate(pairs, start=1):
+        y = top + (i - 1) * rh
+        last = i == n
+        out.append({"kind": "rect", "box": (X0 + d + 0.25, y + 0.07, W - d - 0.25, rh - 0.14), "fill": "surface", "round": 0.2})
+        out.append({"kind": "oval", "box": (X0, y + (rh - d) / 2, d, d), "fill": "accent" if last else "primary"})
+        out.append(_num_text(f"{sid}.step{i}.no", (X0, y + (rh - d) / 2, d, d), str(i), body - 2))
+        out.append(_item_text(f"{sid}.bullets[{i}]", (X0 + d + 0.5, y + 0.04, tw - 0.2, rh - 0.08), head, detail, size,
+                              head_color="accent" if last else "primary", anchor="middle"))
+    return out, size
+
+
 def process(sid, theme, items):
-    """Numbered steps left to right: a card per step, a circle with the step number, arrows between."""
+    """Numbered steps left to right: a card per step, a circle with the step number, arrows between.
+    5+ steps, or steps too long for narrow cards, go down the slide in rows instead."""
     body = theme["sizes"]["body"]
     n = len(items)
     pairs = [split(STEP_PREFIX.sub("", str(i))) for i in items]
+    if n >= 5 or not _fits_at(pairs, (W - 0.45 * (n - 1)) / n - 0.4, Y1 - 2.0 - 1.35, body - 2):
+        return process_rows(sid, theme, pairs)
     gap = 0.45
     cw = (W - gap * (n - 1)) / n
     tw = cw - 0.4
@@ -239,12 +283,53 @@ def compare(sid, theme, data):
     return out, size
 
 
+def two_col(sid, theme, data):
+    """Two equal panels, each with a heading band and its bullets in big type, sized to the content
+    and centred on the slide: no half-empty slide when each side has only 2-3 short points."""
+    body = theme["sizes"]["body"]
+    out = []
+    pw = (W - 0.5) / 2
+    cols = {}
+    for side in ("left", "right"):
+        col = data.get(side) or {}
+        cols[side] = {"bullets": col} if isinstance(col, list) else col
+    lists = [[str(b) for b in c.get("bullets") or []] or [""] for c in cols.values()]
+    from . import icons as ic
+    names = ic.for_items(data, [f"{c.get('heading') or ''}: {' '.join(map(str, c.get('bullets') or []))}" for c in cols.values()])
+    avail = Y1 - Y0 - 1.0
+    tw = pw - 0.8 - 0.5          # minus the bullet indent
+    size = min(fit.best_size(tt, tw, avail, lo=body - 4, hi=body + 8, fill=0.8) for tt in lists)
+    need = max(fit.height_pt(tt, size, tw) for tt in lists) / 72
+    bh = min(avail, max(1.6, need + 0.5))
+    ph = 1.0 + bh
+    top = Y0 + ((Y1 - Y0) - ph) / 2
+    for k, side in enumerate(("left", "right")):
+        x = X0 + k * (pw + 0.5)
+        out.append({"kind": "rect", "box": (x, top, pw, ph), "fill": "surface", "round": 0.05})
+        out.append({"kind": "rect", "box": (x, top, pw, 0.9), "fill": "primary", "round": 0.05})
+        out.append({"kind": "rect", "box": (x, top + 0.6, pw, 0.3), "fill": "primary"})
+        hx = x + 0.4
+        if names:
+            out.append({"kind": "icon", "name": f"{sid}.{side}.icon", "box": (x + 0.35, top + 0.2, 0.5, 0.5),
+                        "icon": names[k], "color": "on_primary"})
+            hx = x + 1.05
+        out.append({"kind": "text", "name": f"{sid}.{side}.heading", "box": (hx, top, pw - (hx - x) - 0.4, 0.9),
+                    "paras": [(str(cols[side].get("heading") or ""), body + 4, "on_primary", True, "heading")],
+                    "align": "left", "anchor": "middle"})
+        out.append({"kind": "bullets", "name": f"{sid}.{side}.bullets", "box": (x + 0.4, top + 1.1, pw - 0.8, bh - 0.2),
+                    "items": [str(b) for b in cols[side].get("bullets") or []], "size": size, "anchor": "middle"})
+    return out, size
+
+
 def build(sid, theme, data):
     """(primitives, smallest item font size, fits) for a slide drawn by this module, or (None, None, True)."""
     FIT["ok"] = True
     if data.get("layout") == "compare":
         prims, size = compare(sid, theme, data)
         return prims, size, size > theme["sizes"]["body"] - 6
+    if data.get("layout") == "two-col" and data.get("style") != "plain":
+        prims, size = two_col(sid, theme, data)
+        return prims, size, size > theme["sizes"]["body"] - 4
     style = style_of(data)
     items = data.get("bullets") or []
     if style in ("timeline", "process", "stats", "agenda") and items:

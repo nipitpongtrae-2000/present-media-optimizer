@@ -23,7 +23,8 @@ LAYOUTS = {
                    "bullets": "list, max 5; indent a line with 2 spaces for a sub-point. 2-4 short flat points are drawn as cards automatically",
                    "style": "optional: list | cards | timeline | process | stats | agenda. Unset = chosen from the content: "
                             "'number: label' x2-4 -> stats, 'Q1/2026/ม.ค.: ...' x3-6 -> timeline, '1. ...' steps -> process, "
-                            "agenda title -> agenda, 2-4 short -> cards"},
+                            "agenda title -> agenda, 2-4 short -> cards",
+                   "icons": "optional, cards only: [camera, globe, -] one per point (- = automatic) or none"},
         "boxes": {"title": TITLE, "bullets": BODY},
     },
     "timeline": {
@@ -47,7 +48,8 @@ LAYOUTS = {
         "boxes": {"title": TITLE, "left": (0.6, 1.6, 5.9, 5.3), "right": (6.83, 1.6, 5.9, 5.3)},
     },
     "two-col": {
-        "fields": {"title": "message", "left": "{heading, bullets}", "right": "{heading, bullets}"},
+        "fields": {"title": "message", "left": "{heading, bullets}", "right": "{heading, bullets}",
+                   "icons": "optional: [left, right] icon names or none", "style": "optional: plain (no panels)"},
         "boxes": {"title": TITLE, "left": (0.6, 1.6, 5.9, 5.3), "right": (6.83, 1.6, 5.9, 5.3)},
     },
     "image": {
@@ -104,7 +106,7 @@ def card_boxes(n, text_h=None):
     in the body area, instead of tall cards with an empty bottom."""
     x0, y0, w, h = 0.6, 1.95, 12.13, 4.75
     if text_h is not None:
-        new_h = max(3.0, min(h, 1.3 + text_h + 0.5))
+        new_h = max(2.4, min(h, 1.3 + text_h + 0.4))
         y0, h = y0 + (h - new_h) / 2, new_h
     gap = 0.3
     cw = (w - gap * (n - 1)) / n

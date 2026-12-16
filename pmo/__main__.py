@@ -56,7 +56,7 @@ def cmd_build(a):
 def cmd_check(a):
     from .check import run
 
-    report = run(Deck(a.deck), set(a.slides) or None)
+    report = run(Deck(a.deck), set(a.slides) or None, render=False if a.fast else None)
     print("\n".join(report) if report else "OK")
     if any("–" in r and not r.startswith("info") for r in report):
         sys.exit(1)
@@ -374,7 +374,7 @@ def main(argv=None):
     s = sub.add_parser("build", help="render .pptx"); s.add_argument("deck"); s.add_argument("--out"); s.set_defaults(f=cmd_build)
     s = sub.add_parser("html", help="render one self-contained .html (preview/Artifact/export)"); s.add_argument("deck"); s.add_argument("--out"); s.set_defaults(f=cmd_html)
     s = sub.add_parser("export", help="export <deck> pptx|html|gslides|all"); s.add_argument("deck"); s.add_argument("format", choices=["pptx", "html", "gslides", "all"]); s.set_defaults(f=cmd_export)
-    s = sub.add_parser("check", help="rule-based QA"); s.add_argument("deck"); s.add_argument("slides", nargs="*"); s.set_defaults(f=cmd_check)
+    s = sub.add_parser("check", help="rule-based QA + real-render text check (needs Chrome/Edge)"); s.add_argument("deck"); s.add_argument("slides", nargs="*"); s.add_argument("--fast", action="store_true", help="estimates only, no browser"); s.set_defaults(f=cmd_check)
     s = sub.add_parser("layouts", help="list layouts and fields"); s.add_argument("name", nargs="?"); s.set_defaults(f=cmd_layouts)
     s = sub.add_parser("themes", help="list themes"); s.set_defaults(f=cmd_themes)
     s = sub.add_parser("import-theme", help="theme from a .pptx"); s.add_argument("file"); s.add_argument("name"); s.set_defaults(f=cmd_import)

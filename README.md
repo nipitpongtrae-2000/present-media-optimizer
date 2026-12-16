@@ -71,6 +71,10 @@ Layout ที่มี: cover, section, bullets, two-col, compare (เปรี�
 
 **เลือกหน้าตาให้เองจากเนื้อหา:** หน้า bullets ที่เขียนเป็น "ตัวเลข: คำอธิบาย" 2–4 ข้อ จะกลายเป็นตัวเลขเด่น, "Q1 2027: ..." 3–6 ข้อ เป็นไทม์ไลน์, "1. ขั้นตอน: รายละเอียด" เป็นขั้นตอนมีลูกศร, หัวข้อ "วาระวันนี้" เป็นรายการวาระ, 2–4 ข้อสั้นเป็นการ์ด ไม่ชอบแบบไหนบอกได้ เช่น "หน้า 4 ทำเป็นรายการธรรมดา"
 
+**ไอคอนอัตโนมัติ:** การ์ดและหัวคอลัมน์ได้ไอคอนเส้นตามเนื้อหา (เว็บไซต์ → ลูกโลก, การตลาด → โทรโข่ง, ถ่ายรูป → กล้อง ฯลฯ) ไม่ต้องหารูปเอง เลือกเองได้ด้วย `icons: [camera, globe]` หรือปิดด้วย `icons: none` (ดูชื่อทั้งหมดใน `pmo/icons/`)
+
+**ภาษาไทยไม่ขาดกลางคำ:** ขนาดตัวอักษรคำนวณจากความกว้างตัวอักษรจริงและตัดคำด้วยพจนานุกรมไทย หน้า 5–6 ขั้นตอนเรียงเป็นแถวแนวตั้งแทนคอลัมน์แคบ `pmo check` เปิดสไลด์ในเบราว์เซอร์ (Chrome/Edge ที่มีในเครื่อง) วัดข้อความจริง จับข้อความล้นกรอบ และคำที่ตกไปอยู่บรรทัดเดียว เช่น "ได้" "ขึ้น" (`--fast` = ข้ามการเปิดเบราว์เซอร์)
+
 **ตรวจก่อนส่ง:** `pmo qa <deck>` ตรวจข้อความล้น ตัวอักษรเล็กเกิน ที่ว่างเยอะเกิน โลโก้ทับข้อความ สีจางอ่านยาก และตัวเลขที่ไม่มีที่มา แล้วทำภาพ**เฉพาะหน้าที่มีปัญหา**ให้ Claude ดูและแก้ ไม่เกิน 2 รอบ จึงไม่เปลือง token กับหน้าที่ดีอยู่แล้ว
 
 **ทุกการแก้สรุปกลับ 1 บรรทัด** เช่น `แก้หน้า 3 หัวข้อ: ยอดขาย -> ยอดขายโต 20%` ถ้าไม่ตรงที่ต้องการ บอก "ย้อนกลับ" ได้ทันที
@@ -85,6 +89,7 @@ Layout ที่มี: cover, section, bullets, two-col, compare (เปรี�
 
 รูปใหญ่จะถูกย่อเหลือด้านยาว 1920px ให้อัตโนมัติ (ไฟล์ต้นฉบับไม่ถูกแก้) .pptx และ preview จึงไม่หนัก ยังไม่รองรับ .svg ให้แปลงเป็น PNG ก่อน รูปติดไปทั้ง PowerPoint, HTML และ Google Slides
 ธีมในตัว: `default`, `pitch-dark`, `mockco` (ตัวอย่างธีมที่ import จากเทมเพลต .pptx) · import ธีมบริษัท: `pmo import-theme company.pptx acme`
+ตอน import ระบบดึง สี ฟอนต์ พื้นหลังจริงของ master (เทมเพลตพื้นเข้มได้ธีมเข้ม) โลโก้บน master รูปหน้าปกจาก layout "Title Slide" และจำตำแหน่งแถบ footer/โลโก้ของบริษัทไว้ ให้ `pmo check` เตือนถ้าเนื้อหาจะไปทับ สรุปผลอยู่ใน `themes/<name>/IMPORT.txt`
 
 ### ทำงานให้หลายบริษัท
 ใช้ **1 โฟลเดอร์ต่อ 1 บริษัท** แล้วเปิด Claude Code ในโฟลเดอร์ของบริษัทที่จะทำ:
@@ -156,7 +161,11 @@ You can also edit text in PowerPoint and say "pull my edits": the text goes back
 ### Layouts that pick themselves
 A bullets slide written as 'number: label' x2-4 becomes big numbers, 'Q1 2027: ...' x3-6 a timeline,
 '1. step: detail' a process with arrows, an agenda title an agenda, 2-4 short points cards (`style:` overrides).
-Also `compare` (two panels with VS). `pmo qa <deck>` runs every check (overflow, small font, empty space, logo overlap,
+Also `compare` (two panels with VS). Cards and column headings get a line icon picked from their words
+(`icons: [camera, globe]` chooses, `icons: none` turns off). Font sizes use real glyph widths and a Thai word list,
+5-6 steps go in rows, and `pmo check` opens the slides in your Chrome/Edge to measure the real text: overflow and a word
+left alone on its own line are caught (`--fast` skips the browser). `pmo import-theme` also takes the master background,
+the logo on the master, the cover picture and the footer/logo areas to keep clear (`themes/<name>/IMPORT.txt`). `pmo qa <deck>` runs every check (overflow, small font, empty space, logo overlap,
 low contrast, numbers not in facts) and pictures only the flagged slides for Claude to fix, max 2 rounds.
 Every edit is confirmed in one plain line, e.g. `แก้หน้า 3 หัวข้อ: Sales -> Sales up 20%`.
 Edits stop and ask first when a new number isn't in facts.md, a word is in 2+ places, 2+ slides would change, or the ask

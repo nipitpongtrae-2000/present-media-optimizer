@@ -185,33 +185,41 @@ def look(deck, sid, data, theme, number):
         if filled < 0.25:
             out.append(f"{sid}.bullets – lots of empty space (~{filled:.0%} of the area) – add points, "
                        f"use another layout, or merge with the next slide")
+    texts = []
+    if data.get("title") and layout not in ("cover", "closing", "section", "quote"):
+        tw = fit.em(str(data["title"]).split("\n")[0], True) * sizes["title"] / 72
+        texts.append(("title", (0.6, 0.4, min(tw, 12.13), 1.0)))
+    elif data.get("title"):
+        texts.append(("title", boxes["title"]))
+    prims, _, _ = shp.build(sid, theme, data)
+    for p in prims or []:
+        if p["kind"] in ("text", "bullets"):
+            texts.append((p["name"].split(".", 1)[1], p["box"]))
+    if prims is None:
+        for el in ("bullets", "subtitle", "caption", "note", "label", "left", "right", "image", "chart", "table"):
+            if data.get(el) and el in boxes:
+                texts.append((el, boxes[el]))
     lp = render.logo_path(theme)
-    if lp:
+    if lp and not theme.get("logo_in_master"):
         from . import images
         lb = render.logo_box(theme, layout, images.size(lp))
         if lb:
-            texts = []
-            if data.get("title") and layout not in ("cover", "closing", "section", "quote"):
-                tw = fit.width(str(data["title"]).split("\n")[0]) * sizes["title"] * 0.52 / 72
-                texts.append(("title", (0.6, 0.4, min(tw, 12.13), 1.0)))
-            elif data.get("title"):
-                texts.append(("title", boxes["title"]))
-            prims, _, _ = shp.build(sid, theme, data)
-            for p in prims or []:
-                if p["kind"] in ("text", "bullets"):
-                    texts.append((p["name"].split(".", 1)[1], p["box"]))
-            if prims is None:
-                for el in ("bullets", "subtitle", "caption", "note", "label", "left", "right", "image", "chart", "table"):
-                    if data.get(el) and el in boxes:
-                        texts.append((el, boxes[el]))
             for el, box in texts:
                 if shp.overlaps(lb, box):
                     out.append(f"{sid}.{el} – overlaps the logo – pmo logo {theme['name']} <file> --pos bottom-right|top-right, or shorten")
                     break
+    if layout not in ("cover", "closing", "section"):
+        for rb in theme.get("reserved") or []:
+            hit = next((el for el, box in texts if shp.overlaps(tuple(rb), box, pad=0.05)), None)
+            if hit:
+                out.append(f"{sid}.{hit} – covers the template's own logo/footer area – shorten, or use a layout with less text")
+                break
     return out
 
 
-def run(deck: Deck, only=None):
+def run(deck: Deck, only=None, render=None):
+    """Estimate-based checks, then (when Chrome/Edge/Chromium is installed) real-render checks.
+    render=None -> on unless PMO_RENDER_CHECK=0."""
     theme = th.load(deck.theme_name)
     facts = deck.facts_text()
     fact_numbers = None
@@ -229,6 +237,16 @@ def run(deck: Deck, only=None):
             report += look(deck, sid, data, theme, None)
     if not only:
         report = theme_contrast(theme) + report
+    if render is None:
+        import os
+        render = os.environ.get("PMO_RENDER_CHECK", "1") != "0"
+    if render:
+        from . import rendercheck
+        real = rendercheck.measure(deck, only)
+        if real is None:
+            report.append("info – no Chrome/Edge found: overflow is estimated only (set PMO_BROWSER to a browser path)")
+        else:
+            report += [r for r in real if r not in report]
     if fact_numbers is None:
         report.append("info – facts.md has no facts yet, number check skipped")
     return report

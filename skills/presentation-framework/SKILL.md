@@ -34,7 +34,9 @@ The first `pmo` run installs its Python libraries once (needs Python 3.9+); tell
 8. All state is in the deck folder: start a fresh session for editing (`/clear`) and nothing is lost.
 
 Bullets slides pick their drawing from the content (`pmo layouts bullets`): numbers -> stats, dates -> timeline,
-numbered steps -> process, agenda title -> agenda, 2-4 short points -> cards; `style:` overrides. Also `compare`.
+numbered steps -> process (5-6 steps go in rows), agenda title -> agenda, 2-4 short points -> cards; `style:` overrides. Also `compare`.
+Cards and two-col headings get icons from their words; `icons: [name, -, name]` picks (- = automatic), `icons: none` turns off.
+A check line "'X' sits alone on its own line" means a Thai word got pushed to its own line: shorten that point by a word or two.
 Font size fits the text. Quality gate: `pmo qa <deck>` pictures only flagged slides; fix, re-run, max 2 rounds.
 Pictures: the user drops files in `decks/<deck>/refs/`. `image` = full picture; `image-text` = picture + bullets/text
 (`side: left|right`, `fit: cover|contain`); cover/closing/section take `background:` (dark veil, white text);

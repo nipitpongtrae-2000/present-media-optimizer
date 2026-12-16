@@ -145,27 +145,53 @@ def card_size(theme, items):
     """One size for all cards. Narrow cards wrap Thai at spaces, so measure at 85% width."""
     body = theme["sizes"]["body"]
     boxes = card_boxes(len(items))
-    sizes = []
-    for it, (_, _, t) in zip(items, boxes):
-        _, _, w, h = scaled(t, theme)
+    def need(it, w, size):
         head, detail = _split(it)
-        for size in range(body + 8, body - 7, -1):
-            need = fit.height_pt([head], size, w * 0.85, fit.TEXT_SPACING)
-            if detail:
-                need += fit.height_pt([detail], size - 4, w * 0.85, fit.TEXT_SPACING) + size * 0.4
-            if need <= h * 72 * 0.85 or size == body - 6:
-                sizes.append((size, need))
-                break
-    size = min(s for s, _ in sizes)
-    return size, max(n for _, n in sizes) / 72
+        n = fit.height_pt([head], size, w * 0.85, fit.TEXT_SPACING, bold=bool(detail))
+        if detail:
+            n += fit.height_pt([detail], size - 4, w * 0.85, fit.TEXT_SPACING) + size * 0.4
+        return n
+
+    def orphans(it, w, size):
+        head, detail = _split(it)
+        w = w - 0.1
+        return fit.orphan(head, size, w, bool(detail)) or bool(detail and fit.orphan(detail, size - 4, w))
+
+    dims = [scaled(t, theme)[2:] for _, _, t in boxes]
+    fitting = [s for s in range(body + 8, body - 7, -1)
+               if all(need(it, w, s) <= h * 72 * 0.85 for it, (w, h) in zip(items, dims))]
+    clean = [s for s in fitting[:4] if not any(orphans(it, w, s) for it, (w, _) in zip(items, dims))]
+    size = (clean or fitting or [body - 6])[0]
+    # card height from the real text width (w - insets), not the safety margin used to pick the size
+    return size, max(need(it, (w - 0.1) / 0.85, size) for it, (w, _) in zip(items, dims)) / 72
 
 
-def cards(slide, sid, theme, items):
+def icon(slide, name, box, theme, icon_name, color="primary"):
+    from . import icons as ic
+    x, y, w, h = scaled(box, theme)
+    pic = slide.shapes.add_picture(str(ic.colored(icon_name, th.color(theme, color))), Inches(x), Inches(y), Inches(w), Inches(h))
+    pic.name = name
+    return pic
+
+
+def card_icon_prims(sid, i, cbox, nbox, icon_name):
+    """Icon badge for card i: a primary circle with the icon in white, the number small at the right."""
+    x, y = nbox[0], nbox[1] - 0.05
+    return [{"kind": "oval", "box": (x, y, 0.85, 0.85), "fill": "primary"},
+            {"kind": "icon", "name": f"{sid}.card{i}.icon", "box": (x + 0.2, y + 0.2, 0.45, 0.45), "icon": icon_name,
+             "color": "on_primary"},
+            {"kind": "text", "name": f"{sid}.card{i}.no", "box": (cbox[0] + cbox[2] - 1.0, y, 0.75, 0.5),
+             "paras": [(f"{i:02d}", 16, "muted", True, "heading")], "align": "right", "anchor": "top"}]
+
+
+def cards(slide, sid, theme, items, data=None):
     """2-4 short points as side-by-side cards. Each card's text box is named Sxx.bullets[i],
     so edits (pmo set Sxx.bullets[2]) and pmo pull work exactly as for a list.
     'หัวข้อ: รายละเอียด' puts the heading in bold and the detail below it."""
+    from . import icons as ic
     size, need_in = card_size(theme, items)
-    boxes = card_boxes(len(items), text_h=(need_in + size * 1.2 / 72) / (theme.get("size_in", [13.333, 7.5])[1] / 7.5))
+    boxes = card_boxes(len(items), text_h=(need_in + 0.15) / (theme.get("size_in", [13.333, 7.5])[1] / 7.5))
+    names = ic.for_items(data or {}, items)
     for i, (item, (cbox, nbox, tbox)) in enumerate(zip(items, boxes), start=1):
         x, y, w, h = scaled(cbox, theme)
         card = slide.shapes.add_shape(5, Inches(x), Inches(y), Inches(w), Inches(h))  # rounded rectangle
@@ -175,9 +201,12 @@ def cards(slide, sid, theme, items):
         card.fill.fore_color.rgb = _rgb(theme, "surface")
         card.line.fill.background()
         card.shadow.inherit = False
-        rect(slide, f"{sid}.card{i}.bar", (cbox[0] + 0.3, cbox[1] + 0.2, 0.9, 0.08), theme, "accent")
-        text(slide, f"{sid}.card{i}.no", nbox, theme, f"{i:02d}", size_role="title", color="primary",
-             kind="heading", bold=True)
+        if names:
+            draw_prims(slide, sid, theme, card_icon_prims(sid, i, cbox, nbox, names[i - 1]))
+        else:
+            rect(slide, f"{sid}.card{i}.bar", (cbox[0] + 0.3, cbox[1] + 0.2, 0.9, 0.08), theme, "accent")
+            text(slide, f"{sid}.card{i}.no", nbox, theme, f"{i:02d}", size_role="title", color="primary",
+                 kind="heading", bold=True)
         head, detail = _split(item)
         t = text(slide, f"{sid}.bullets[{i}]", tbox, theme, head, color="text", bold=bool(detail),
                  kind="heading" if detail else "body")
@@ -246,6 +275,22 @@ HERO_TEMPLATE = [
 ]
 
 
+def cover_background(theme, data):
+    """Picture behind a cover/closing/section slide: the slide's own `background:`, else the cover
+    picture imported with the company template (cover/closing only). `background: none` turns it off."""
+    layout = data.get("layout")
+    if layout not in ("cover", "closing", "section"):
+        return None
+    own = data.get("background")
+    if own in ("none", False):
+        return None
+    if own:
+        return own
+    if layout != "section" and theme.get("cover_background"):
+        return str(Path(theme["_dir"]) / theme["cover_background"])
+    return None
+
+
 def hero_shapes(theme):
     if theme.get("hero") is False:
         return []
@@ -288,6 +333,8 @@ def draw_prims(slide, sid, theme, prims):
                 _alpha(shape, p["alpha"])
         elif kind == "bullets":
             bullets(slide, p["name"], p["box"], theme, p["items"], size=p["size"])
+        elif kind == "icon":
+            icon(slide, p["name"], p["box"], theme, p["icon"], p.get("color", "primary"))
         elif kind == "text":
             shape = _box(slide, p["name"], p["box"], theme)
             tf = shape.text_frame
@@ -310,9 +357,10 @@ def draw(slide, sid, data, theme, deck_dir):
     boxes = LAYOUTS[layout]["boxes"]
     n = lambda el: f"{sid}.{el}"  # noqa: E731  shape names match edit addresses
 
-    photo = layout in ("cover", "closing", "section") and data.get("background")
+    bgref = cover_background(theme, data)
+    photo = bool(bgref)
     if photo:
-        backdrop(slide, sid, theme, deck_dir, data["background"])
+        backdrop(slide, sid, theme, deck_dir, bgref)
     if layout in ("cover", "closing"):
         if not photo:
             hero_art(slide, sid, theme)
@@ -346,7 +394,7 @@ def draw(slide, sid, data, theme, deck_dir):
         return
 
     if layout == "bullets" and shp.style_of(data) == "cards":
-        cards(slide, sid, theme, data["bullets"])
+        cards(slide, sid, theme, data["bullets"], data)
     elif layout in ("bullets", "timeline", "process", "stats", "agenda"):
         bullets(slide, n("bullets"), boxes["bullets"], theme, data.get("bullets"))
     elif layout == "two-col":
@@ -434,6 +482,8 @@ def logo_box(theme, layout, img_wh):
     Others: theme logo_pos (default bottom-left; page number sits bottom-right)."""
     if layout == "section":
         return None
+    if theme.get("logo_box") and theme.get("logo_in_master"):
+        return tuple(theme["logo_box"])
     iw, ih = img_wh
     if layout in ("cover", "closing"):
         lh = 0.75
@@ -458,6 +508,8 @@ def logo(slide, sid, theme, layout):
     p = logo_path(theme)
     if not p:
         return
+    if theme.get("logo_in_master"):
+        return  # the template's master already shows it on every slide
     box = logo_box(theme, layout, images.size(p))
     if box:
         x, y, w, h = scaled(box, theme)
@@ -590,7 +642,19 @@ def _base(theme):
     return prs
 
 
-def _blank_layout(prs):
+def page_box(theme):
+    """Page number bottom-right, lifted above a template footer bar when one sits there."""
+    box = (12.1, 6.95, 0.7, 0.4)
+    for rb in theme.get("reserved") or []:
+        if shp.overlaps(tuple(rb), box):
+            return (12.1, max(0.2, rb[1] - 0.45), 0.7, 0.4)
+    return box
+
+
+def _blank_layout(prs, theme=None):
+    idx = ((theme or {}).get("template_layouts") or {}).get("content")
+    if idx is not None and idx < len(prs.slide_layouts):
+        return prs.slide_layouts[idx]
     for layout in prs.slide_layouts:
         if layout.name.lower() in ("blank", "ว่างเปล่า"):
             return layout
@@ -605,7 +669,7 @@ def build(deck: Deck, out=None, autofit=True, web_fonts=False) -> Path:
     if web_fonts:
         theme["fonts"]["heading"], theme["fonts"]["body"] = th.web_font(theme, "heading"), th.web_font(theme, "body")
     prs = _base(theme)
-    blank = _blank_layout(prs)
+    blank = _blank_layout(prs, theme)
     slides = deck.slides()
     for i, (sid, data) in enumerate(slides, start=1):
         slide = prs.slides.add_slide(blank)
@@ -616,7 +680,7 @@ def build(deck: Deck, out=None, autofit=True, web_fonts=False) -> Path:
         draw(slide, sid, data, theme, deck.path)
         logo(slide, sid, theme, data["layout"])
         if data["layout"] not in ("cover", "section", "closing"):
-            text(slide, f"{sid}.page", (12.1, 6.95, 0.7, 0.4), theme, str(i), size_role="small",
+            text(slide, f"{sid}.page", page_box(theme), theme, str(i), size_role="small",
                  color="muted", align=PP_ALIGN.RIGHT)
         if data.get("notes"):
             slide.notes_slide.notes_text_frame.text = str(data["notes"])

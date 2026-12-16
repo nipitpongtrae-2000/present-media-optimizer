@@ -18,7 +18,7 @@ from .layouts import LAYOUTS, card_boxes, scaled
 from . import images
 from . import shapes as shp
 from .layouts import image_text_boxes
-from .render import (_split, card_size, hero_shapes, list_size, table_layout, _is_number,
+from .render import (cover_background, page_box, _split, card_size, hero_shapes, list_size, table_layout, _is_number,
                      ON_PHOTO, VEIL, logo_box, logo_path)
 
 E = _h.escape
@@ -85,6 +85,9 @@ def _prims(cv, prims):
             cv.rect(p["box"], p["fill"], extra)
         elif kind == "bullets":
             _bullets(cv, p["name"], p["box"], p["items"], size=p["size"], item_addr=p["name"])
+        elif kind == "icon":
+            from . import icons as ic
+            cv.add(cv.img(p["box"], ic.data_uri(p["icon"], th.color(cv.t, p.get("color", "primary"))), alt=""))
         elif kind == "text":
             jc = {"top": "flex-start", "middle": "center", "bottom": "flex-end"}[p.get("anchor", "top")]
             ps = []
@@ -117,14 +120,20 @@ def _bullets(cv, addr, box, items, heading=None, size=None, item_addr=None):
            f'<div>{"".join(out)}</div></div>')
 
 
-def _cards(cv, sid, items):
+def _cards(cv, sid, items, data=None):
+    from . import icons as ic
+    from .render import card_icon_prims
     t = cv.t
+    names = ic.for_items(data or {}, items)
     size, need_in = card_size(t, items)
-    boxes = card_boxes(len(items), text_h=(need_in + size * 1.2 / 72) / (cv.H / 7.5))
+    boxes = card_boxes(len(items), text_h=(need_in + 0.15) / (cv.H / 7.5))
     for i, (it, (cbox, nbox, tbox)) in enumerate(zip(items, boxes), start=1):
         cv.rect(cbox, "surface", "border-radius:1.2cqh;box-shadow:0 .4cqh 1.2cqh rgba(0,0,0,.12)")
-        cv.rect((cbox[0] + 0.3, cbox[1] + 0.2, 0.9, 0.08), "accent")
-        cv.text(f"{sid}.card{i}.no", nbox, f"{i:02d}", t["sizes"]["title"], "primary", True, "heading")
+        if names:
+            _prims(cv, card_icon_prims(sid, i, cbox, nbox, names[i - 1]))
+        else:
+            cv.rect((cbox[0] + 0.3, cbox[1] + 0.2, 0.9, 0.08), "accent")
+            cv.text(f"{sid}.card{i}.no", nbox, f"{i:02d}", t["sizes"]["title"], "primary", True, "heading")
         head, detail = _split(it)
         body = f'<p style="{cv.fs(size)};font-weight:{700 if detail else 400};color:{cv.c("text")};line-height:1.1">{E(head)}</p>'
         if detail:
@@ -238,10 +247,11 @@ def slide_html(sid, data, theme, deck_dir, number):
     boxes = LAYOUTS[layout]["boxes"]
     bg = "bg"
     n = lambda el: f"{sid}.{el}"  # noqa: E731
-    photo = layout in ("cover", "closing", "section") and data.get("background")
+    bgref = cover_background(t, data)
+    photo = bool(bgref)
     if photo:
         full = (0, 0, 13.333, 7.5)
-        cv.picture(n("background"), full, deck_dir, data["background"], "cover")
+        cv.picture(n("background"), full, deck_dir, bgref, "cover")
         cv.rect(full, VEIL[0], f"opacity:{VEIL[1] / 100}")
     if layout in ("cover", "closing"):
         if not photo:
@@ -266,7 +276,7 @@ def slide_html(sid, data, theme, deck_dir, number):
         if prims is not None:
             _prims(cv, prims)
         elif layout == "bullets" and shp.style_of(data) == "cards":
-            _cards(cv, sid, data["bullets"])
+            _cards(cv, sid, data["bullets"], data)
         elif layout in ("bullets", "timeline", "process", "stats", "agenda"):
             _bullets(cv, n("bullets"), boxes["bullets"], data.get("bullets"), item_addr=n("bullets"))
         elif layout == "two-col":
@@ -303,7 +313,7 @@ def slide_html(sid, data, theme, deck_dir, number):
         if lb:
             cv.add(cv.img(lb, images.data_uri(lp), alt="logo"))
     if layout not in ("cover", "section", "closing"):
-        cv.text(f"{sid}.page", (12.1, 6.95, 0.7, 0.4), str(number), S["small"], "muted", align="right")
+        cv.text(f"{sid}.page", page_box(t), str(number), S["small"], "muted", align="right")
     notes = f'<p class="notes">โน้ตผู้พูด: {E(str(data["notes"]))}</p>' if data.get("notes") else ""
     w, h = theme.get("size_in", [13.333, 7.5])
     return (f'<section id="{sid}" class="wrap"><div class="lbl">{sid} · {E(layout)}</div>'
@@ -323,7 +333,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:28px
 .lbl{font-size:13px;margin:0 0 6px;opacity:.75}
 .slide{position:relative;width:100%;container-type:size;overflow:hidden;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
 .r{position:absolute;display:block}
-.t{position:absolute;display:flex;flex-direction:column;margin:0;line-height:1.2;overflow:visible}
+.t{position:absolute;display:flex;flex-direction:column;margin:0;padding:.667cqh;line-height:1.2;overflow:visible}
 .t ul{margin:0;padding:0;list-style:none}.t li{position:relative;padding-left:1.15em;line-height:1.2}
 .t li::before{content:"•";position:absolute;left:0}.t li.l1{margin-left:1.15em}.t li.l1::before{content:"–"}
 .t p{margin:0}.t .h{font-weight:700;font-family:var(--fh)}
