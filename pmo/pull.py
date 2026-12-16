@@ -42,8 +42,14 @@ def _strip_quote(s, el):
     return s
 
 
+def default_pptx(deck: Deck) -> Path:
+    """The file people open and edit is the exported one; fall back to the build copy."""
+    exported = deck.path / "export" / f"{deck.name}.pptx"
+    return exported if exported.exists() else deck.path / "build" / f"{deck.name}.pptx"
+
+
 def pull(deck: Deck, pptx_path: Path = None):
-    pptx_path = Path(pptx_path) if pptx_path else deck.path / "build" / f"{deck.name}.pptx"
+    pptx_path = Path(pptx_path) if pptx_path else default_pptx(deck)
     prs = Presentation(str(pptx_path))
     changes, skipped = [], []
     snapped = False

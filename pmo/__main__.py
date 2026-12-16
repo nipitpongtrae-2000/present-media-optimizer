@@ -345,10 +345,12 @@ def cmd_undo(a):
 
 
 def cmd_pull(a):
-    from .pull import pull
+    from .pull import default_pptx, pull
 
     deck = Deck(a.deck)
-    changes, skipped = pull(deck, a.file)
+    src = a.file or default_pptx(deck)
+    print(f"read {src}")
+    changes, skipped = pull(deck, src)
     for addr, old, new in changes:
         if isinstance(old, list) and isinstance(new, list):
             for i in range(max(len(old), len(new))):
@@ -391,7 +393,7 @@ def main(argv=None):
     s = sub.add_parser("replace", help="replace <deck> 'old' 'new' [--all]: swap a word; 2+ places asks first"); s.add_argument("deck"); s.add_argument("old"); s.add_argument("new"); s.add_argument("--all", action="store_true"); s.add_argument("--ok", action="store_true"); s.set_defaults(f=cmd_replace)
     s = sub.add_parser("th", help="decode Thai typed in English mode: th 'sohk 3' -> หน้า 3"); s.add_argument("text"); s.set_defaults(f=cmd_th)
     s = sub.add_parser("undo", help="undo the last set/insert/delete/theme-set"); s.add_argument("deck"); s.set_defaults(f=cmd_undo)
-    s = sub.add_parser("pull", help="bring text edited in PowerPoint back into the slides"); s.add_argument("deck"); s.add_argument("file", nargs="?"); s.set_defaults(f=cmd_pull)
+    s = sub.add_parser("pull", help="bring text edited in PowerPoint back into the slides (default file: export/<deck>.pptx, else build/)"); s.add_argument("deck"); s.add_argument("file", nargs="?"); s.set_defaults(f=cmd_pull)
     a = p.parse_args(argv)
     a.f(a)
 

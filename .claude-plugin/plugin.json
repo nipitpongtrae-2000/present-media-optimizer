@@ -1,7 +1,7 @@
 {
   "name": "pmo",
   "displayName": "Present Media Optimizer",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Make slide decks with Claude for fewer tokens: slides as small YAML files, one-command edits, export to PowerPoint, Google Slides or HTML. Thai-friendly.",
   "author": { "name": "nipitpongtrae-2000", "url": "https://github.com/nipitpongtrae-2000" },
   "homepage": "https://github.com/nipitpongtrae-2000/present-media-optimizer",

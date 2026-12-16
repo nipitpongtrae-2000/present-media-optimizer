@@ -31,4 +31,4 @@ When the user confirms: a number -> rerun `pmo set ... --ok`; all places -> `pmo
 The plugin hook enforces this: a second slide in one request is blocked until the user confirms.
 
 Step 3 · Reply with the line pmo printed, e.g. `แก้หน้า 3 หัวข้อ: ยอดขาย -> ยอดขายโต 20%` (one line per change; add more only if check flags something).
-Wrong -> `pmo undo <deck>`. Edited in PowerPoint -> `pmo pull <deck> [file]`.
+Wrong -> `pmo undo <deck>`. Edited in PowerPoint -> `pmo pull <deck> [file]` (no file = export/<deck>.pptx).

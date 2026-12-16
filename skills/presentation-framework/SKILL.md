@@ -26,7 +26,7 @@ The first `pmo` run installs its Python libraries once (needs Python 3.9+); tell
    Latin gibberish like "sohk 3" = Thai typed in English mode: `pmo th "<text>"` decodes it; then act on it right away, never ask
    "did you mean ...?" (start the reply with "(อ่านเป็น: ...)"). Existing slide files are changed only via pmo and facts.md is append-only: a hook blocks the rest.
    After NOT CHANGED or a 2+ slide block, stop and ask; `--all`/`--multi` only in the user's next message.
-   PowerPoint edits come back with `pmo pull <deck> [file.pptx]` (text only; layout and colours come from YAML/theme).
+   PowerPoint edits come back with `pmo pull <deck> [file.pptx]` (default: export/<deck>.pptx, else build/) (text only; layout and colours come from YAML/theme).
 6. Work loop: preview (`/pmo:preview`: HTML/Artifact from the same YAML) -> user comments -> edit -> when happy `/pmo:export`
    (PowerPoint, Google Slides via Google Drive, HTML; user picks).
 7. One project folder = one company/client. Use only files in this folder's decks/ and themes/; never read or copy

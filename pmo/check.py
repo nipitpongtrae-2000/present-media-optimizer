@@ -11,6 +11,8 @@ from .deck import Deck, texts
 from .layouts import LAYOUTS, SIZE_ROLE, card_boxes, scaled
 
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+# clock times are not facts: 7:00, 18:30, 9:00:15, 19.30 น.
+TIME = re.compile(r"(?<![\d.,:])(?:[01]?\d|2[0-4])(?::[0-5]\d(?::[0-5]\d)?(?![\d.,:]\d)|\.[0-5]\d\s*น\.)")
 MAX_BULLETS = 6
 
 
@@ -42,7 +44,7 @@ def _rounded_from(n: str, facts) -> bool:
 
 def _numbers(s: str):
     out = set()
-    for m in NUM.findall(s):
+    for m in NUM.findall(TIME.sub(" ", s)):
         n = m.replace(",", "").rstrip(".")
         if "." not in n and len(n) == 1:
             continue  # single digits ("3 ข้อ") are not facts
