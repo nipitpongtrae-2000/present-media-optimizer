@@ -70,6 +70,19 @@ themes/<name>/theme.json   ธีมที่ import จาก .pptx ของ�
 Layout ที่มี: cover, section, bullets (2–4 ข้อสั้นเป็นการ์ดอัตโนมัติ), two-col, image, chart (bar/column/line/pie), table, big-number, quote, closing
 ธีมในตัว: `default`, `pitch-dark`, `mockco` (ตัวอย่างธีมที่ import จากเทมเพลต .pptx) · import ธีมบริษัท: `pmo import-theme company.pptx acme`
 
+### ทำงานให้หลายบริษัท
+ใช้ **1 โฟลเดอร์ต่อ 1 บริษัท** แล้วเปิด Claude Code ในโฟลเดอร์ของบริษัทที่จะทำ:
+```
+Clients/
+  ABC/   decks/ (สไลด์ของ ABC)   themes/ (ธีมของ ABC)
+  XYZ/   decks/ (สไลด์ของ XYZ)   themes/ (ธีมของ XYZ)
+```
+```bash
+cd Clients/ABC && claude      # ทำงาน ABC เห็นแค่ข้อมูลและธีมของ ABC
+```
+`pmo` ใช้ `decks/` กับ `themes/` ของโฟลเดอร์ที่เปิดอยู่เท่านั้น ไม่ไปค้นโฟลเดอร์แม่หรือโฟลเดอร์บริษัทอื่น
+(ยกเว้นตอนอยู่ข้างใน `decks/` เช่น `decks/abc-q3/refs` จะใช้โฟลเดอร์ที่ถือ `decks/` นั้น) ถ้าตั้งตัวแปร `PMO_HOME` ไว้ จะใช้โฟลเดอร์นั้นแทน ควรตั้งเป็นโฟลเดอร์ของบริษัทเดียว
+
 ### Google Slides
 `/pmo:export` แล้วเลือก Google Slides: Claude อัปโหลดเข้า Google Drive ของคุณผ่าน Google Drive connector (ต้องเชื่อม connector ใน Claude ก่อน)
 ถ้าไม่มี connector ให้อัปโหลด `.pptx` ที่ drive.google.com แล้วเปิดด้วย Google Slides ฟอนต์ไทยจะถูกเปลี่ยนเป็นฟอนต์ Google (Noto Sans Thai) ให้อัตโนมัติ
@@ -130,6 +143,17 @@ You can also edit text in PowerPoint and say "pull my edits": the text goes back
 - Data files are summarised by code (`pmo digest`); Claude reads the summary, not every row.
 - Scripted checks first (`pmo check`): overflowing text, numbers that are not in `facts.md`.
 - Simulated: ~1.9k tokens per edit vs ~14.8k when a chat regenerates the deck (see `bench/`; estimates that exclude the Claude Code system prompt).
+
+### Several client companies
+Use **one folder per company** and start Claude Code in the folder of the company you're working on:
+```
+Clients/
+  ABC/   decks/  themes/
+  XYZ/   decks/  themes/
+```
+`cd Clients/ABC && claude` sees only ABC's decks, data and themes. `pmo` uses the `decks/` and `themes/` of the
+current folder only and never searches parent or sibling folders (the one exception: inside a `decks/` tree, such as
+`decks/abc-q3/refs`, it uses the folder that holds that `decks/`). `PMO_HOME`, if set, wins; point it at one company.
 
 ### Without Claude Code
 ```bash

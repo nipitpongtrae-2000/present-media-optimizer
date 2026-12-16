@@ -23,7 +23,9 @@ The first `pmo` run installs its Python libraries once (needs Python 3.9+); tell
    PowerPoint edits come back with `pmo pull <deck> [file.pptx]` (text only; layout and colours come from YAML/theme).
 6. Work loop: preview (`/pmo:preview`: HTML/Artifact from the same YAML) -> user comments -> edit -> when happy `/pmo:export`
    (PowerPoint, Google Slides via Google Drive, HTML; user picks).
-7. All state is in the deck folder: start a fresh session for editing (`/clear`) and nothing is lost.
+7. One project folder = one company/client. Use only files in this folder's decks/ and themes/; never read or copy
+   data from another folder (another client's decks, refs or themes) unless the user names it and asks for it.
+8. All state is in the deck folder: start a fresh session for editing (`/clear`) and nothing is lost.
 
 Bullets slides with 2-4 short flat points render as cards by themselves (`style: list` to keep a list); font size fits the text.
 

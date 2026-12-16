@@ -8,15 +8,18 @@ PKG = Path(__file__).resolve().parent
 
 
 def _workspace() -> Path:
-    """The user's working folder: $PMO_HOME, else the nearest folder (from cwd up) that has decks/, else cwd.
-    Decks and imported themes live here, so the tool works in any project folder."""
+    """The user's working folder, where decks/ and imported themes/ live.
+    $PMO_HOME if set, else the current folder. Only when the current folder is inside a decks/ tree
+    (e.g. decks/acme-q3/refs) do we step up to the folder that holds that decks/. We never search
+    other parent folders, so with one folder per company (Clients/ABC, Clients/XYZ) nothing leaks across."""
     env = os.environ.get("PMO_HOME")
     if env:
         return Path(env).expanduser().resolve()
     cwd = Path.cwd().resolve()
-    for d in (cwd, *cwd.parents):
-        if (d / "decks").is_dir():
-            return d
+    parts = cwd.parts
+    if "decks" in parts:
+        i = len(parts) - 1 - parts[::-1].index("decks")
+        return Path(*parts[:i])
     return cwd
 
 
