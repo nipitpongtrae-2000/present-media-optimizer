@@ -27,7 +27,8 @@ Step 2 · Ask or act. Ask (change nothing yet) when ANY of these is true:
 Otherwise act at once with one pmo command per element, no question: one clear target + the new text/value given = act,
 even if typed with typos or in English mode. Several changes on ONE slide in one message = do them all.
 How to ask: ONE question with AskUserQuestion (no tool: (ก)(ข)(ค) in text), first choice = your pick ⭐, show old -> new.
-When the user confirms: a number -> rerun `pmo set ... --ok`; all places -> `pmo replace ... --all`.
+When the user confirms: a number -> rerun `pmo set ... --ok`; all places -> `pmo replace ... --all`; 2+ slides -> `pmo set ... --multi`.
+The plugin hook enforces this: a second slide in one request is blocked until the user confirms.
 
 Step 3 · Reply with the line pmo printed, e.g. `แก้หน้า 3 หัวข้อ: ยอดขาย -> ยอดขายโต 20%` (one line per change; add more only if check flags something).
 Wrong -> `pmo undo <deck>`. Edited in PowerPoint -> `pmo pull <deck> [file]`.

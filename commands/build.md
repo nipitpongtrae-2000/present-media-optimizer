@@ -5,6 +5,6 @@ argument-hint: <deck>
 1. `pmo build $ARGUMENTS`
 2. `pmo qa $ARGUMENTS` – runs every check (text too long, small font, empty space, logo overlap, low contrast,
    numbers not in facts) and makes a picture ONLY of the slides it flags.
-3. For each flagged slide: look at its picture once, fix with one pmo command (shorten text, `.style`, split with
+3. For each flagged slide: look at its picture once, fix with one pmo command, adding --multi to `pmo set` (shorten text, `.style`, split with
    insert, theme-set a colour). Then `pmo qa` again. Stop after 2 rounds; never look at slides that weren't flagged.
 4. Tell the user: output path, number of slides, anything still open after 2 rounds.

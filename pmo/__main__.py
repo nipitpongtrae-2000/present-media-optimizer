@@ -379,7 +379,7 @@ def main(argv=None):
     s = sub.add_parser("themes", help="list themes"); s.set_defaults(f=cmd_themes)
     s = sub.add_parser("import-theme", help="theme from a .pptx"); s.add_argument("file"); s.add_argument("name"); s.set_defaults(f=cmd_import)
     s = sub.add_parser("preview", help="PNG per slide (needs LibreOffice)"); s.add_argument("deck"); s.add_argument("slides", nargs="*"); s.set_defaults(f=cmd_preview)
-    s = sub.add_parser("set", help="edit one element: set <deck> S03.bullets[2] 'text'"); s.add_argument("deck"); s.add_argument("address"); s.add_argument("value"); s.add_argument("--ok", action="store_true", help="the user confirmed a number not in facts.md"); s.set_defaults(f=cmd_set)
+    s = sub.add_parser("set", help="edit one element: set <deck> S03.bullets[2] 'text'"); s.add_argument("deck"); s.add_argument("address"); s.add_argument("value"); s.add_argument("--ok", action="store_true", help="the user confirmed a number not in facts.md"); s.add_argument("--multi", action="store_true", help="the user confirmed changing several slides (read by the plugin hook)"); s.set_defaults(f=cmd_set)
     s = sub.add_parser("get", help="print one element"); s.add_argument("deck"); s.add_argument("address"); s.set_defaults(f=cmd_get)
     s = sub.add_parser("insert", help="insert slide: insert <deck> S07 '{layout: bullets, ...}'"); s.add_argument("deck"); s.add_argument("after"); s.add_argument("value"); s.set_defaults(f=cmd_insert)
     s = sub.add_parser("delete", help="delete a slide and renumber"); s.add_argument("deck"); s.add_argument("sid"); s.set_defaults(f=cmd_delete)

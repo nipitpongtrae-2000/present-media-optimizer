@@ -24,7 +24,7 @@ Then, with as few calls as possible:
 - Show the outline as a short list (Sxx | layout | message, ~1 slide/minute) and ask with AskUserQuestion:
   OK สร้างเลย ⭐ / ขอแก้ (Other = type what to change).
 - On OK: `pmo layouts`, write all slide YAMLs (Write, up to 10 per call), then `pmo build` + `pmo qa`;
-  fix only what qa flags, looking only at the pictures it makes, max 2 rounds.
+  fix only what qa flags (`pmo set ... --multi`), looking only at the pictures it makes, max 2 rounds.
   Write content in its natural shape and the drawing follows: 'number: label' x2-4 -> big numbers,
   'Q1 2027: ...' x3-6 -> timeline, '1. step: detail' -> process, agenda title -> agenda, 2-4 short points -> cards;
   before/after -> layout compare; a photo + points -> image-text. Vary layouts; avoid 3 plain lists in a row.

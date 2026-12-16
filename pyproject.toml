@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "present-media-optimizer"
-version = "0.8.2"
+version = "0.8.3"
 description = "Token-saving AI framework for making slide decks: YAML slides -> PowerPoint, HTML, Google Slides"
 readme = "README.md"
 license = "MIT"

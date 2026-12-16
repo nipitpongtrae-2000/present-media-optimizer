@@ -17,6 +17,18 @@ case "$tool" in
     ;;
   Bash)
     cmd=$(printf '%s' "$in" | grep -o '"command" *: *"\([^"\\]\|\\.\)*"' | head -1)
+    # one request may change one slide; a second slide means: list the plan and ask (rerun with --multi once confirmed)
+    if printf '%s' "$cmd" | grep -Eq '(pmo|run_pmo\.py)[^|;&]* set ' && ! printf '%s' "$cmd" | grep -q -- '--multi'; then
+      sid=$(printf '%s' "$in" | grep -o '"session_id" *: *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
+      st="${TMPDIR:-/tmp}/pmo-slides-${sid:-x}"
+      new=$(printf '%s' "$cmd" | grep -oE ' set +[^ ]+ +\\?"?S[0-9]+' | grep -oE 'S[0-9]+$' | sed 's/^S0*/S/')
+      all=$( { cat "$st" 2>/dev/null; printf '%s\n' $new; } | grep . | sort -u)
+      if [ "$(printf '%s\n' "$all" | grep -c .)" -gt 1 ]; then
+        echo "Blocked: this request would change 2+ slides ($(echo $all)). First run pmo undo <deck> for each change already made in this request, then ask the user, listing every planned change (old -> new). After they confirm, rerun with --multi." >&2
+        exit 2
+      fi
+      printf '%s\n' $new >> "$st"
+    fi
     if printf '%s' "$cmd" | grep -Eq "$SLIDE" && printf '%s' "$cmd" | grep -Eq 'sed +-i|perl +-[a-z]*i|>|tee |python|open\(|mv |cp |rm '; then
       echo "$MSG" >&2
       exit 2
