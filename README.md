@@ -1,92 +1,149 @@
-# Present Media Optimizer
+# Present Media Optimizer (pmo)
 
-Framework สำหรับทำ PowerPoint (.pptx) ด้วย Claude Code แบบประหยัด token และแก้งานได้ตรงจุด
+ทำสไลด์ด้วย Claude Code แบบประหยัด token แก้ได้ตรงจุด แล้ว export เป็น PowerPoint, Google Slides หรือ HTML
+Make slide decks with Claude Code for fewer tokens, edit them precisely, export to PowerPoint, Google Slides or HTML.
+[English below](#english)
 
-## หลักการ
-- **AI ไม่เขียนโค้ดสไลด์** สไลด์หนึ่งหน้าคือไฟล์ YAML สั้นๆ (layout + ข้อความ) แล้วสคริปต์ `pmo` สร้าง .pptx ให้
-- **สไลด์แยกหน้าละไฟล์** แก้หน้าไหนก็อ่านแค่หน้านั้น
-- **Reference อ่านครั้งเดียว** Researcher สรุปเป็น `facts.md` คนอื่นอ่านแค่ไฟล์สรุป
-- **Theme อยู่ไฟล์เดียว** (`themes/<name>/theme.json`) import จาก .pptx ที่มีอยู่ได้
-- **QA ด้วยสคริปต์ก่อน** `pmo check` ตรวจข้อความล้นกรอบ จำนวน bullet และตัวเลขที่ไม่มีใน facts.md แล้ว AI ดูเฉพาะหน้าที่ถูก flag
+---
 
-## ตำแหน่ง
-| ตำแหน่ง | หน้าที่ |
-|---|---|
-| PM (session หลัก) | คุยกับคุณ, ถือ brief และ outline, ส่งงานต่อ |
-| Researcher | สรุป reference/ข้อมูลเป็น facts.md ครั้งเดียว |
-| Writer | เขียน/แก้ข้อความทีละหน้า |
-| Designer | theme และการเลือก layout |
-| QA | ตรวจ ไม่แก้เอง |
+## ภาษาไทย
 
-## เริ่มใช้งาน
+### ติดตั้ง (ครั้งเดียว)
+ต้องมี [Claude Code](https://claude.com/claude-code) และ Python 3.9 ขึ้นไป
+
+ใน Claude Code พิมพ์:
+```
+/plugin install pmo --marketplace nipitpongtrae-2000/present-media-optimizer
+```
+ถ้า Claude Code รุ่นเก่ากว่า ใช้ 2 บรรทัดนี้แทน:
+```
+/plugin marketplace add nipitpongtrae-2000/present-media-optimizer
+/plugin install pmo@present-media-optimizer
+```
+หรือจาก terminal: `claude plugin marketplace add nipitpongtrae-2000/present-media-optimizer` แล้ว `claude plugin install pmo@present-media-optimizer`
+
+ครั้งแรกที่ใช้ คำสั่ง `pmo` จะติดตั้งไลบรารี Python (python-pptx ฯลฯ) ไว้ที่ `~/.pmo/venv` ให้เอง ใช้เวลาไม่ถึงนาที ครั้งต่อไปไม่ต้องรอ
+
+### เริ่มโปรเจคใหม่
+ไม่ต้อง clone repo นี้ เปิดโฟลเดอร์ไหนก็ได้:
 ```bash
-pip install -r requirements.txt
-claude            # เปิด Claude Code ในโฟลเดอร์นี้
-/new-deck         # wizard ถามทีละข้อ กดเลือกคำตอบได้ หรือพิมพ์เองในขั้นเดียวกัน
+mkdir my-slides && cd my-slides
+claude
 ```
+แล้วพิมพ์ `/pmo:new-deck` หรือพิมพ์ธรรมดาว่า "ทำสไลด์แนะนำบริษัทให้หน่อย" ก็ได้
+Claude จะถามทีละข้อ (ผู้ฟัง เวลาพูด ข้อมูลอ้างอิง ธีม) ให้กดเลือก แล้วสร้างงานไว้ใน `decks/<ชื่องาน>/` ของโฟลเดอร์นั้น
 
-## ขั้นตอนทำงาน (v0.6): ดูและแก้ก่อน แล้วค่อย export
-1. `/new-deck` สร้างสไลด์ แล้วแสดงเป็น **preview** (Artifact บน claude.ai หรือไฟล์ `build/<deck>.html` เปิดในเบราว์เซอร์)
-2. คอมเมนต์หรือพิมพ์บอกสิ่งที่อยากแก้ preview อัปเดตตามทุกครั้ง (ทั้ง HTML และ .pptx สร้างจาก YAML ชุดเดียวกัน)
-3. พอใจแล้ว `/export` เลือกได้ว่าจะเอา **PowerPoint**, **Google Slides** (อัปโหลดเข้า Google Drive ของคุณผ่าน connector) หรือ **HTML**
-   ด้วยคำสั่งตรง: `python -m pmo export <deck> pptx|html|gslides|all` · `python -m pmo html <deck>`
-4. **ไฟล์ไม่รก:** export ได้ไฟล์ชื่อเดียวต่อรูปแบบใน `decks/<deck>/export/` เขียนทับทุกครั้ง ของเก่าย้ายไป `export/archive/`
-   เก็บไว้แค่ 3 เวอร์ชันล่าสุด ส่วน Google Slides เก็บไว้ 3 ไฟล์ล่าสุด ไฟล์ที่เก่ากว่านั้นย้ายลงถังขยะของ Drive
-
-## แก้สไลด์แบบง่าย (สำหรับผู้ใช้)
-1. **พิมพ์บอกเป็นภาษาพูด** ไม่ต้องจำคำสั่ง เช่น
-   - "หน้า 3 หัวข้อ เปลี่ยนเป็น ยอดขายโตทุกไตรมาส"
-   - "ข้อ 2 ฝั่งซ้ายของหน้า 4 เปลี่ยนเป็น ..."
-   - "เปลี่ยนกราฟหน้า 3 เป็นกราฟเส้น" · "เพิ่มหน้าสรุปก่อนหน้าสุดท้าย" · "เปลี่ยนสีหลักเป็นสีเขียว"
-   - "คำว่า 'หน้าร้าน' เปลี่ยนเป็น 'สาขา'" (ไม่ต้องบอกเลขหน้าก็ได้)
-2. **แก้ใน PowerPoint ตรงๆ** แก้ข้อความในไฟล์ .pptx แล้วบอก Claude ว่า "ดึงที่แก้มา" (`pmo pull`) ข้อความจะกลับเข้าไฟล์สไลด์ (ดึงกลับเฉพาะข้อความ ส่วนสีและตำแหน่งยึดตาม theme)
-3. **ถ้าไม่แน่ใจ Claude จะถามก่อนแก้** เช่น หาข้อความเจอหลายที่, ขอแบบ "ทำให้ดูดีขึ้น", ตัวเลขใหม่ที่ไม่มีที่มา, ลบหน้า หรือเปลี่ยนทั้ง theme จะมีตัวเลือก (ก)(ข)(ค) ให้เลือก
-4. **แก้ผิด** บอกว่า "ย้อนกลับ" (`pmo undo`)
-
-## แก้งาน (v0.2: คำสั่งเดียว ไม่ต้องเปิดไฟล์)
-```bash
-python -m pmo set example "S04.left.bullets[1]" "ทั้งปี 700 ล้านบาท โตสูงสุด"
-python -m pmo set example S03.chart.type line
-python -m pmo insert example S06 "{layout: bullets, title: สรุป, bullets: [ก, ข]}"
-python -m pmo theme-set default colors.primary 047857 --deck example
-```
-ทุกคำสั่ง build ใหม่ ตรวจเฉพาะหน้าที่แก้ และเขียน CHANGELOG.md ให้เอง
-
-ค้นหาตำแหน่งจากข้อความ: `python -m pmo find example "หน้าร้าน"` · ย้อนการแก้ล่าสุด: `python -m pmo undo example`
-สรุปไฟล์ข้อมูลด้วยสคริปต์ (ไม่ต้องให้ AI อ่านทุกแถว): `python -m pmo digest example`
-
-## แก้งานผ่าน Claude
-```
-/edit example S04.left.bullets[1] เปลี่ยนเป็น "ทั้งปี 700 ล้านบาท เติบโตสูงสุด"
-```
-หรือพูดง่ายๆ ว่า "S4 bullet 1 ฝั่งซ้าย เปลี่ยนเป็น ..." ระบบจะแก้แค่ตรงนั้น บันทึกลง `CHANGELOG.md` แล้ว build + check เฉพาะหน้านั้น
-
-## คำสั่ง
 | คำสั่ง | ทำอะไร |
 |---|---|
-| `python -m pmo new <deck> --theme <name>` | สร้างโฟลเดอร์งานใหม่ |
-| `python -m pmo outline <deck>` | ดูภาพรวม 1 บรรทัดต่อหน้า |
-| `python -m pmo build <deck>` | สร้าง `decks/<deck>/build/<deck>.pptx` |
-| `python -m pmo check <deck> [S03 ...]` | ตรวจแบบอัตโนมัติ |
-| `python -m pmo layouts [name]` | ดู layout ทั้งหมดและช่องที่ต้องใส่ |
-| `python -m pmo themes` | ดู theme ที่มี |
-| `python -m pmo import-theme file.pptx <name>` | import theme จาก .pptx |
-| `python -m pmo preview <deck> [S03]` | ทำรูป PNG ต่อหน้า (ต้องมี LibreOffice) |
+| `/pmo:new-deck` | wizard สร้างสไลด์ใหม่ |
+| `/pmo:edit <deck> <สิ่งที่อยากแก้>` | แก้ตามคำพูด ถ้าไม่แน่ใจจะถามก่อน |
+| `/pmo:preview <deck>` | ดูตัวอย่าง (Artifact บน claude.ai หรือไฟล์ HTML) |
+| `/pmo:export <deck>` | ส่งออก PowerPoint / Google Slides / HTML |
+| `/pmo:build <deck>` | สร้าง .pptx + ตรวจอัตโนมัติ |
 
-## Layout ที่มี
-cover, section, bullets, two-col, image, chart (bar/column/line/pie), table, big-number, quote, closing
+### แก้สไลด์แบบง่าย
+พิมพ์บอกเป็นภาษาพูด ไม่ต้องจำคำสั่ง เช่น
+- "หน้า 3 หัวข้อ เปลี่ยนเป็น ยอดขายโตทุกไตรมาส"
+- "เปลี่ยนกราฟหน้า 3 เป็นกราฟเส้น" · "เพิ่มหน้าสรุปก่อนหน้าสุดท้าย" · "เปลี่ยนสีหลักเป็นสีเขียว"
+- "คำว่า 'หน้าร้าน' เปลี่ยนเป็น 'สาขา'" (ไม่ต้องบอกเลขหน้าก็ได้)
+- แก้ข้อความใน PowerPoint ตรงๆ แล้วบอกว่า "ดึงที่แก้มา" ข้อความจะกลับเข้าไฟล์สไลด์
+- แก้ผิด บอกว่า "ย้อนกลับ"
 
-**ขนาดตัวอักษรปรับเอง (v0.4):** ข้อความน้อยตัวอักษรจะใหญ่ขึ้นจนเต็มพื้นที่ (สูงสุด ~1.45 เท่า) และจัดกึ่งกลางแนวตั้ง
-สไลด์ bullets ที่มี 2–4 ข้อสั้นๆ จะวาดเป็น **การ์ด** ให้อัตโนมัติ ใส่ `style: list` ถ้าอยากได้รายการธรรมดา
-แก้การ์ดได้เหมือนเดิม (`pmo set <deck> S04.bullets[2] "..."` หรือแก้ใน PowerPoint แล้ว `pmo pull`)
+ถ้าไม่แน่ใจ (เจอหลายที่, ขอแค่ "ทำให้ดูดีขึ้น", ตัวเลขใหม่ที่ไม่มีที่มา, ลบหน้า) Claude จะให้เลือกก่อนแก้
 
-ดูตัวอย่างครบทุกส่วนได้ที่ `decks/example/`
+### ทำไมประหยัด token
+- **AI ไม่เขียนโค้ดสไลด์** หนึ่งหน้าคือไฟล์ YAML สั้นๆ (layout + ข้อความ) แล้ว `pmo` สร้าง .pptx / HTML ให้
+- **แก้ 1 จุด = 1 คำสั่ง** เช่น `pmo set my-deck S03.title "..."` ไม่ต้องเปิดไฟล์ ไม่ต้องสร้างใหม่ทั้งชุด
+- **ข้อมูล CSV สรุปด้วยโค้ด** (`pmo digest`) AI อ่านแค่ผลสรุป ไม่อ่านทุกแถว
+- **ตรวจด้วยสคริปต์ก่อน** (`pmo check`) ข้อความล้นกรอบ, ตัวเลขที่ไม่มีใน `facts.md`
+- ผลจำลอง: แก้งาน ~1,900 token/ครั้ง เทียบกับ ~14,800 เมื่อให้แชทสร้างใหม่ (ดู `bench/`; เป็นค่าประมาณ ไม่รวม system prompt ของ Claude Code)
 
-## ผลทดสอบ token (`bench/`)
-- `python bench/cases.py` สร้าง 5 เคสตัวอย่าง (ข้อมูลจำลอง)
-- `python bench/sim.py` จำลองการสร้าง + แก้ 5 รอบ เทียบ 4 วิธี (framework v0.2, v0.1, แชทสร้างใหม่ทุกรอบ, agent แก้สคริปต์) ได้ `bench/results.json` และ `bench/token_runs.csv`
-- ผลโดยย่อ (v0.3): ตอนแก้ใช้ ~1,900 token/ครั้ง เทียบกับ ~14,800 (แชท) และ ~9,800 (agent); ตอนสร้าง ค่าใช้จ่ายเทียบเท่าต่ำกว่าแชท ~17% และใช้ token น้อยที่สุดในทุกเคส (สร้าง+แก้ 5 รอบ)
-- ตัวเลขเป็นค่าประมาณจากจำนวนตัวอักษร (ไทย 2 ตัว/token อื่นๆ 3.5 ตัว/token) และไม่รวม system prompt ของ Claude Code
-- **วัดจริง:** `python bench/live.py --cases 1-sales-review --model sonnet` รันแต่ละขั้นผ่าน `claude -p --output-format json`
-  เก็บ token จริง (input, cache read/write, output) และค่าใช้จ่ายลง `bench/live_runs.csv` เทียบ framework กับ Claude Code เปล่า
-  (ใช้โควตา/เงินจริง ลอง `--dry-run` ก่อน)
+### ไฟล์ในโปรเจคของคุณ
+```
+decks/<deck>/brief.md      เป้าหมาย ผู้ฟัง ธีม
+decks/<deck>/refs/         ไฟล์อ้างอิง/ข้อมูล (CSV ฯลฯ)
+decks/<deck>/facts.md      ข้อเท็จจริงที่ใช้ (F1, F2 ... พร้อมที่มา)
+decks/<deck>/slides/S01.yaml ...  หนึ่งไฟล์ต่อหน้า
+decks/<deck>/export/       ไฟล์ที่ส่งออก ชื่อเดียวต่อรูปแบบ เขียนทับ (ของเก่า 3 ชุดล่าสุดอยู่ใน export/archive/)
+themes/<name>/theme.json   ธีมที่ import จาก .pptx ของบริษัท หรือที่แก้เอง
+```
+Layout ที่มี: cover, section, bullets (2–4 ข้อสั้นเป็นการ์ดอัตโนมัติ), two-col, image, chart (bar/column/line/pie), table, big-number, quote, closing
+ธีมในตัว: `default`, `pitch-dark`, `mockco` (ตัวอย่างธีมที่ import จากเทมเพลต .pptx) · import ธีมบริษัท: `pmo import-theme company.pptx acme`
+
+### Google Slides
+`/pmo:export` แล้วเลือก Google Slides: Claude อัปโหลดเข้า Google Drive ของคุณผ่าน Google Drive connector (ต้องเชื่อม connector ใน Claude ก่อน)
+ถ้าไม่มี connector ให้อัปโหลด `.pptx` ที่ drive.google.com แล้วเปิดด้วย Google Slides ฟอนต์ไทยจะถูกเปลี่ยนเป็นฟอนต์ Google (Noto Sans Thai) ให้อัตโนมัติ
+ข้อจำกัด: Google Slides ตัดบรรทัดภาษาไทยกลางคำได้ และไม่ย่อตัวอักษรให้พอดีกรอบ
+
+### ไม่ใช้ Claude Code ก็ได้
+```bash
+pip install git+https://github.com/nipitpongtrae-2000/present-media-optimizer
+pmo new my-deck && pmo build my-deck
+```
+`pmo -h` ดูคำสั่งทั้งหมด ตัวอย่าง deck ครบทุก layout: [`decks/example`](decks/example), deck จากข้อมูลจำลอง + ธีมบริษัท: [`decks/mockco-q3`](decks/mockco-q3)
+
+---
+
+## English
+
+### Install (once)
+Needs [Claude Code](https://claude.com/claude-code) and Python 3.9+.
+
+In Claude Code:
+```
+/plugin install pmo --marketplace nipitpongtrae-2000/present-media-optimizer
+```
+On older Claude Code versions:
+```
+/plugin marketplace add nipitpongtrae-2000/present-media-optimizer
+/plugin install pmo@present-media-optimizer
+```
+From a terminal: `claude plugin marketplace add nipitpongtrae-2000/present-media-optimizer`, then `claude plugin install pmo@present-media-optimizer`.
+
+The first `pmo` run installs its Python libraries (python-pptx etc.) into `~/.pmo/venv` by itself. Set `PMO_DATA` to put it elsewhere.
+
+### Start a new project
+No need to clone this repo. In any folder:
+```bash
+mkdir my-slides && cd my-slides
+claude
+```
+Type `/pmo:new-deck`, or just ask "make a 10-minute deck about our Q3 sales". Claude asks one question at a time
+(audience, length, references, theme) and writes the deck to `decks/<name>/` in that folder.
+
+| Command | What it does |
+|---|---|
+| `/pmo:new-deck` | wizard for a new deck |
+| `/pmo:edit <deck> <change>` | edit from plain words; asks first when unsure |
+| `/pmo:preview <deck>` | preview as a claude.ai Artifact or an HTML file |
+| `/pmo:export <deck>` | export to PowerPoint / Google Slides / HTML |
+| `/pmo:build <deck>` | build the .pptx and run the checks |
+
+### Editing
+Say what you want: "slide 3 title: Sales grew every quarter", "make the chart on slide 3 a line chart",
+"add a summary slide before the last one", "change 'store' to 'branch' everywhere", "undo".
+You can also edit text in PowerPoint and say "pull my edits": the text goes back into the slide files.
+
+### Why it uses fewer tokens
+- Claude never writes slide code. A slide is a short YAML file (layout + text); `pmo` renders .pptx and HTML from it.
+- One change is one command (`pmo set my-deck S03.title "..."`), with no file reads and no full regeneration.
+- Data files are summarised by code (`pmo digest`); Claude reads the summary, not every row.
+- Scripted checks first (`pmo check`): overflowing text, numbers that are not in `facts.md`.
+- Simulated: ~1.9k tokens per edit vs ~14.8k when a chat regenerates the deck (see `bench/`; estimates that exclude the Claude Code system prompt).
+
+### Without Claude Code
+```bash
+pip install git+https://github.com/nipitpongtrae-2000/present-media-optimizer
+pmo new my-deck && pmo build my-deck
+```
+`pmo -h` lists every command. Examples: [`decks/example`](decks/example) (every layout) and
+[`decks/mockco-q3`](decks/mockco-q3) (mock CSV data + a theme imported from a company .pptx template).
+
+### Notes
+- The UI wording of the wizard is Thai-first; Claude answers in the language you write in.
+- Google Slides export uploads to your own Google Drive through Claude's Google Drive connector.
+  Google Slides may break Thai lines mid-word and never shrinks text to fit.
+- Development: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+[MIT](LICENSE)

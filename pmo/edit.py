@@ -41,7 +41,7 @@ def snapshot(deck: Deck, theme_name: str = None):
     hist = deck.path / ".history" / f"{time.time_ns()}"
     shutil.copytree(deck.path / "slides", hist / "slides")
     name = theme_name or deck.theme_name
-    src = th.THEMES / name / "theme.json"
+    src = th.find(name)
     if src.exists():
         (hist / "theme").mkdir()
         shutil.copy(src, hist / "theme" / "theme.json")
@@ -61,7 +61,7 @@ def undo(deck: Deck) -> str:
     shutil.copytree(last / "slides", deck.path / "slides")
     if (last / "theme").exists():
         name = (last / "theme" / "name").read_text(encoding="utf-8")
-        shutil.copy(last / "theme" / "theme.json", th.THEMES / name / "theme.json")
+        shutil.copy(last / "theme" / "theme.json", th.writable(name))
     shutil.rmtree(last)
     _log(deck, "undo", None, None)
     return "undone last change"
@@ -149,7 +149,7 @@ def theme_set(name: str, key: str, raw: str, deck: Deck = None):
     """key like colors.primary or fonts.heading or sizes.body"""
     if deck:
         snapshot(deck, name)
-    path = th.THEMES / name / "theme.json"
+    path = th.writable(name)
     data = json.loads(path.read_text(encoding="utf-8"))
     node = data
     parts = key.split(".")

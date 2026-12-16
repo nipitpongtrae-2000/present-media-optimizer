@@ -5,3 +5,6 @@ __pycache__/
 bench/cases/*/build/
 .history/
 decks/*/export/
+/themes/
+*.egg-info/
+build/

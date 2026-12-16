@@ -205,7 +205,7 @@ def case_survey(rng):
 
 def pitch_theme():
     """A second theme, to show that theme switching is one small file."""
-    root = HERE.parent / "themes" / "pitch-dark"
+    root = HERE.parent / "pmo" / "themes" / "pitch-dark"
     root.mkdir(parents=True, exist_ok=True)
     (root / "theme.json").write_text("""{
   "name": "pitch-dark",

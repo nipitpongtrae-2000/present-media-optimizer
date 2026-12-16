@@ -1,15 +1,51 @@
 """Theme loading. A theme is one small JSON file; slides refer to colours by role name."""
 import json
+import os
+import shutil
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-THEMES = ROOT / "themes"
+PKG = Path(__file__).resolve().parent
 
-DEFAULT = json.loads((THEMES / "default" / "theme.json").read_text(encoding="utf-8"))
+
+def _workspace() -> Path:
+    """The user's working folder: $PMO_HOME, else the nearest folder (from cwd up) that has decks/, else cwd.
+    Decks and imported themes live here, so the tool works in any project folder."""
+    env = os.environ.get("PMO_HOME")
+    if env:
+        return Path(env).expanduser().resolve()
+    cwd = Path.cwd().resolve()
+    for d in (cwd, *cwd.parents):
+        if (d / "decks").is_dir():
+            return d
+    return cwd
+
+
+ROOT = _workspace()
+THEMES = ROOT / "themes"            # user themes (imported or edited): <workspace>/themes/<name>/
+BUILTIN = PKG / "themes"            # themes shipped with the package
+
+DEFAULT = json.loads((BUILTIN / "default" / "theme.json").read_text(encoding="utf-8"))
+
+
+def find(name: str) -> Path:
+    """theme.json path: the user's copy wins over the built-in one."""
+    user = THEMES / name / "theme.json"
+    return user if user.exists() else BUILTIN / name / "theme.json"
+
+
+def writable(name: str) -> Path:
+    """theme.json path that may be edited. A built-in theme is first copied into <workspace>/themes/."""
+    user = THEMES / name / "theme.json"
+    if not user.exists():
+        src = BUILTIN / name
+        if not src.is_dir():
+            raise SystemExit(f"theme not found: {name} (have: {', '.join(list_names())})")
+        shutil.copytree(src, THEMES / name)
+    return user
 
 
 def load(name: str) -> dict:
-    path = THEMES / name / "theme.json"
+    path = find(name)
     if not path.exists():
         raise SystemExit(f"theme not found: {name} (have: {', '.join(list_names())})")
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -39,7 +75,7 @@ def web_font(theme: dict, kind: str) -> str:
 
 
 def list_names() -> list:
-    return sorted(p.parent.name for p in THEMES.glob("*/theme.json"))
+    return sorted({p.parent.name for base in (THEMES, BUILTIN) for p in base.glob("*/theme.json")})
 
 
 def color(theme: dict, role_or_hex: str) -> str:

@@ -2,13 +2,13 @@
 description: Start wizard for a new deck (one question at a time with tap choices, then outline OK, then build)
 argument-hint: [topic or deck-name]
 ---
-You are the PM. Talk Thai. Ask ONE thing at a time, never a form. Never show sample answers the owner could copy:
+You are the PM. Talk in the user's language (Thai if they write Thai; the sample wording below is Thai, translate it otherwise). Ask ONE thing at a time, never a form. Never show sample answers the user could copy:
 put examples in the choices instead, so copying = choosing.
 
 1. Topic. If $ARGUMENTS already says what the deck is about, skip this. Else ask in plain text, no options, no example:
    "อยากทำสไลด์เรื่องอะไรครับ พิมพ์มาได้เลย 1–2 ประโยค"  (the reply IS the topic; don't ask again)
 2. Then ONE AskUserQuestion call with these 4 questions (the UI shows them one by one; first option = recommended,
-   label ends with " ⭐"; "Other" lets the owner type their own answer in the same step):
+   label ends with " ⭐"; "Other" lets the user type their own answer in the same step):
    - ผู้ฟัง: 2–3 guesses from the topic (e.g. ลูกค้า / ทีมงาน / ผู้บริหาร)
    - เวลาพูด: 10 นาที ⭐ / 5 นาที / 20 นาที
    - ข้อมูลอ้างอิง: ไม่มี ใช้แค่หัวข้อ ⭐ / มีไฟล์ (วางใน decks/<deck>/refs/) / จะพิมพ์ข้อมูลมา
@@ -25,5 +25,5 @@ Then, with as few calls as possible:
   OK สร้างเลย ⭐ / ขอแก้ (Other = type what to change).
 - On OK: `pmo layouts`, write all slide YAMLs (Write, up to 10 per call), then `pmo build` + `pmo check`;
   fix only what check flags. 2–4 short points on a bullets slide are drawn as cards by themselves.
-  Then /preview (Artifact or HTML) instead of sending the .pptx, and one line on how to edit:
+  Then /pmo:preview (Artifact or HTML) instead of sending the .pptx, and one line on how to edit:
   "พิมพ์บอกได้เลย เช่น 'หน้า 3 หัวข้อ เปลี่ยนเป็น ...' หรือคอมเมนต์บนสไลด์ได้เลย พอใจแล้วบอก 'export' เลือกได้ PowerPoint / Google Slides / HTML".

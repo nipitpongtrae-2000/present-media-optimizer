@@ -1,0 +1,12 @@
+{
+  "name": "present-media-optimizer",
+  "description": "Present Media Optimizer: token-saving slide decks with Claude Code",
+  "owner": { "name": "nipitpongtrae-2000", "url": "https://github.com/nipitpongtrae-2000" },
+  "plugins": [
+    {
+      "name": "pmo",
+      "source": "./",
+      "description": "Slide decks as YAML, one-command edits, export to PowerPoint / Google Slides / HTML"
+    }
+  ]
+}

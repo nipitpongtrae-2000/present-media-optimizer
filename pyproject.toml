@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "present-media-optimizer"
+version = "0.7.0"
+description = "Token-saving AI framework for making slide decks: YAML slides -> PowerPoint, HTML, Google Slides"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = ["python-pptx>=1.0", "PyYAML>=6.0", "Pillow>=10.0", "lxml>=5.0"]
+
+[project.scripts]
+pmo = "pmo.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/nipitpongtrae-2000/present-media-optimizer"
+
+[tool.setuptools]
+packages = ["pmo"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+pmo = ["themes/**/*", "templates/**/*", "templates/**/.gitkeep"]

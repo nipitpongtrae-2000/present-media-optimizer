@@ -1,8 +1,8 @@
 ---
-description: Export a finished deck as PowerPoint, Google Slides and/or HTML (the owner picks)
+description: Export a finished deck as PowerPoint, Google Slides and/or HTML (the user picks)
 argument-hint: <deck> [pptx|gslides|html]
 ---
-Talk Thai. Deck = first word of $ARGUMENTS. If no format was given, ONE AskUserQuestion (multiSelect: true):
+Talk in the user's language (Thai if they write Thai). Deck = first word of $ARGUMENTS. If no format was given, ONE AskUserQuestion (multiSelect: true):
 "ส่งออกเป็นแบบไหน" -> PowerPoint (.pptx) ⭐ / Google Slides (เข้า Google Drive ของคุณ) / HTML (เปิดในเบราว์เซอร์).
 No AskUserQuestion: (ก) PowerPoint ⭐ (ข) Google Slides (ค) HTML, several letters allowed.
 
@@ -18,7 +18,7 @@ previous one moves to export/archive/ and only the newest 3 stay there. Never ma
   brief.md keeps the exports as lines `gslides: <date> <link>` (newest first). Drive can't replace a file's
   content, so each export is a new file: keep the newest 3 lines; for each older one, `trash_file` it with the
   Drive connector (check canTrash first; Drive only lets the connector trash files it made) and delete its line.
-  Tell the owner which old export went to Drive's trash (restorable there for 30 days).
-  No Google Drive connector: tell the owner to connect Google Drive, or upload the .pptx at drive.google.com
+  Tell the user which old export went to Drive's trash (restorable there for 30 days).
+  No Google Drive connector: tell the user to connect Google Drive, or upload the .pptx at drive.google.com
   (New > File upload > Open with Google Slides).
   Google Slides never shrinks text to fit: if a box overflows there, shorten that text.

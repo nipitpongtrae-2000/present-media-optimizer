@@ -44,9 +44,9 @@ V02 = HERE / "v02"
 CLAUDE2 = read(V02 / "CLAUDE.md")
 AGENT2 = {n: read(V02 / f"{n}.md") for n in ("researcher", "writer", "designer", "qa")}
 CMD2 = {n: read(V02 / f"{n}.md") for n in ("new-deck", "edit", "build")}
-CLAUDE3 = read(ROOT / "CLAUDE.md")
-AGENT3 = {n: read(ROOT / ".claude" / "agents" / f"{n}.md") for n in ("researcher", "writer", "designer", "qa")}
-CMD3 = {n: read(ROOT / ".claude" / "commands" / f"{n}.md") for n in ("new-deck", "edit", "build")}
+CLAUDE3 = read(ROOT / "skills" / "presentation-framework" / "SKILL.md")
+AGENT3 = {n: read(ROOT / "agents" / f"{n}.md") for n in ("researcher", "writer", "designer", "qa")}
+CMD3 = {n: read(ROOT / "commands" / f"{n}.md") for n in ("new-deck", "edit", "build")}
 
 
 def pmo_cmd(cmd, base, theme, name):
@@ -141,7 +141,8 @@ def replace_slide(D, sid, data):
 
 
 def set_theme(D, role, value):
-    f = ROOT / "themes" / D.theme_name / "theme.json"
+    from pmo.theme import writable
+    f = writable(D.theme_name)
     t = json.loads(read(f))
     t.setdefault("colors", {})[role] = value
     f.write_text(json.dumps(t, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -168,7 +169,7 @@ def run_case(src: Path, log: list):
     # private copy of the theme so the theme edit does not touch the real one
     orig_theme = Deck(base).theme_name
     sim_theme = f"sim-{name}"
-    shutil.copytree(ROOT / "themes" / orig_theme, ROOT / "themes" / sim_theme, dirs_exist_ok=True)
+    shutil.copytree(ROOT / "pmo" / "themes" / orig_theme, ROOT / "themes" / sim_theme, dirs_exist_ok=True)
     brief_f = base / "brief.md"
     brief_f.write_text(read(brief_f).replace(f"theme: {orig_theme}", f"theme: {sim_theme}"), encoding="utf-8")
     D = Deck(base)
@@ -238,7 +239,7 @@ def run_case(src: Path, log: list):
         shutil.rmtree(base2)
     shutil.copytree(src, base2, ignore=shutil.ignore_patterns("build"))
     theme2 = f"sim2-{name}"
-    shutil.copytree(ROOT / "themes" / orig_theme, ROOT / "themes" / theme2, dirs_exist_ok=True)
+    shutil.copytree(ROOT / "pmo" / "themes" / orig_theme, ROOT / "themes" / theme2, dirs_exist_ok=True)
     (base2 / "brief.md").write_text(read(base2 / "brief.md").replace(f"theme: {orig_theme}", f"theme: {theme2}"), encoding="utf-8")
     D2 = Deck(base2)
     V2 = L("framework-v0.2")
@@ -283,7 +284,7 @@ def run_case(src: Path, log: list):
         shutil.rmtree(base3)
     shutil.copytree(src, base3, ignore=shutil.ignore_patterns("build"))
     theme3 = f"sim3-{name}"
-    shutil.copytree(ROOT / "themes" / orig_theme, ROOT / "themes" / theme3, dirs_exist_ok=True)
+    shutil.copytree(ROOT / "pmo" / "themes" / orig_theme, ROOT / "themes" / theme3, dirs_exist_ok=True)
     (base3 / "brief.md").write_text(read(base3 / "brief.md").replace(f"theme: {orig_theme}", f"theme: {theme3}"), encoding="utf-8")
     D3 = Deck(base3)
     V3 = L("framework-v0.3")

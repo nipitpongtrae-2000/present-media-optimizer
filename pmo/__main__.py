@@ -1,4 +1,4 @@
-"""CLI: python -m pmo <command> ...  Every command prints short output on purpose (token budget)."""
+"""CLI: pmo (or python -m pmo) <command> ...  Every command prints short output on purpose (token budget)."""
 import argparse
 import shutil
 import subprocess
@@ -12,17 +12,22 @@ from .layouts import describe
 from .theme import ROOT
 
 
+def rel(p):
+    p = Path(p).resolve()
+    return p.relative_to(ROOT) if p.is_relative_to(ROOT) else p
+
+
 def cmd_new(a):
     dest = DECKS / a.deck
     if dest.exists():
         sys.exit(f"already exists: {dest}")
     if a.theme not in th.list_names():
         sys.exit(f"theme not found: {a.theme} (have: {', '.join(th.list_names())})")
-    shutil.copytree(ROOT / "templates" / "deck", dest)
+    shutil.copytree(th.PKG / "templates" / "deck", dest)
     brief = dest / "brief.md"
     brief.write_text(brief.read_text(encoding="utf-8").replace("theme: default", f"theme: {a.theme}"),
                      encoding="utf-8")
-    print(f"created {dest.relative_to(ROOT)} (theme: {a.theme})")
+    print(f"created {rel(dest)} (theme: {a.theme})")
 
 
 def cmd_outline(a):
@@ -42,7 +47,7 @@ def cmd_build(a):
 
     deck = Deck(a.deck)
     out = build(deck, a.out)
-    print(f"built {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} · {len(deck.slide_files())} slides")
+    print(f"built {rel(out)} · {len(deck.slide_files())} slides")
 
 
 def cmd_check(a):
@@ -66,7 +71,7 @@ def cmd_import(a):
     from .importer import import_theme
 
     path = import_theme(a.file, a.name)
-    print(f"theme saved: {path.relative_to(ROOT)}")
+    print(f"theme saved: {rel(path)}")
     print(path.read_text(encoding="utf-8"))
 
 
@@ -89,7 +94,7 @@ def cmd_preview(a):
             target = out_dir / sid
             subprocess.run(["pdftoppm", "-png", "-r", "60", "-f", str(page), "-l", str(page), "-singlefile",
                             str(pdf), str(target)], check=True)
-            print(target.with_suffix(".png").relative_to(ROOT))
+            print(rel(target.with_suffix(".png")))
 
 
 def _after_edit(deck, sids):
@@ -107,7 +112,7 @@ def _after_edit(deck, sids):
 def cmd_html(a):
     from .html import build_html
 
-    print(f"built {build_html(Deck(a.deck), a.out).relative_to(ROOT) if not a.out else a.out}")
+    print(f"built {rel(build_html(Deck(a.deck), a.out)) if not a.out else a.out}")
 
 
 KEEP = 3  # older exports kept in export/archive/
@@ -150,7 +155,7 @@ def cmd_export(a):
     if a.format in ("html", "all"):
         out.append(_publish(build_html(deck), out_dir / f"{deck.name}.html"))
     for p in out:
-        print(f"exported {p.relative_to(ROOT)}")
+        print(f"exported {rel(p)}")
     if a.format == "gslides":
         print("next: upload build/<deck>-gslides.pptx to Google Drive as Google Slides, then trash Slides exports older than "
               f"the newest {KEEP} (see gslides: lines in brief.md)")
