@@ -75,9 +75,25 @@ def get(deck: Deck, address: str):
     return node
 
 
+TEXT_KEYS = {"title", "subtitle", "caption", "note", "label", "number", "quote", "by", "heading", "notes"}
+
+
+def _value(raw: str, path):
+    """YAML for structures; plain text (even with ':' like 'โทร: 099...') for text elements."""
+    if not raw.strip():
+        return ""
+    last = path[-1] if path else None
+    if last in TEXT_KEYS or (isinstance(last, int) and "bullets" in path):
+        return raw
+    try:
+        return yaml.safe_load(raw)
+    except yaml.YAMLError:
+        return raw
+
+
 def set_(deck: Deck, address: str, raw: str):
     sid, path = parse(address)
-    value = yaml.safe_load(raw) if raw.strip() else ""
+    value = _value(raw, path)
     snapshot(deck)
     f = deck.path / "slides" / f"{sid}.yaml"
     if not path:

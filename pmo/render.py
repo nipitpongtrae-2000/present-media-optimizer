@@ -133,19 +133,37 @@ def bullets(slide, name, box, theme, items, heading=None, size=None):
     return shape
 
 
-def cards(slide, sid, theme, items):
-    """2-4 short points as side-by-side cards. Each card's text box is named Sxx.bullets[i],
-    so edits (pmo set Sxx.bullets[2]) and pmo pull work exactly as for a list."""
+def _split(item):
+    """'หัวข้อ: รายละเอียด' -> (heading, detail); no colon -> (text, None)."""
+    head, sep, rest = str(item).strip().partition(": ")
+    return (head, rest) if sep and rest else (str(item).strip(), None)
+
+
+def card_size(theme, items):
+    """One size for all cards. Narrow cards wrap Thai at spaces, so measure at 85% width."""
     body = theme["sizes"]["body"]
     boxes = card_boxes(len(items))
-    # one size for all cards so they look even
-    size = min(fit.best_size([str(it)], scaled(t, theme)[2], scaled(t, theme)[3], lo=body - 2, hi=body + 8,
-                             spacing=fit.TEXT_SPACING, fill=0.85)
-               for it, (_, _, t) in zip(items, boxes))
-    # +1 line of slack: Thai wraps at spaces, so narrow cards break earlier than the estimate
-    need_in = max(fit.height_pt([str(it)], size, scaled(t, theme)[2], 1.1) + size * 1.2
-                  for it, (_, _, t) in zip(items, boxes)) / 72
-    boxes = card_boxes(len(items), text_h=need_in / (theme.get("size_in", [13.333, 7.5])[1] / 7.5))
+    sizes = []
+    for it, (_, _, t) in zip(items, boxes):
+        _, _, w, h = scaled(t, theme)
+        head, detail = _split(it)
+        for size in range(body + 8, body - 7, -1):
+            need = fit.height_pt([head], size, w * 0.85, fit.TEXT_SPACING)
+            if detail:
+                need += fit.height_pt([detail], size - 4, w * 0.85, fit.TEXT_SPACING) + size * 0.4
+            if need <= h * 72 * 0.85 or size == body - 6:
+                sizes.append((size, need))
+                break
+    size = min(s for s, _ in sizes)
+    return size, max(n for _, n in sizes) / 72
+
+
+def cards(slide, sid, theme, items):
+    """2-4 short points as side-by-side cards. Each card's text box is named Sxx.bullets[i],
+    so edits (pmo set Sxx.bullets[2]) and pmo pull work exactly as for a list.
+    'หัวข้อ: รายละเอียด' puts the heading in bold and the detail below it."""
+    size, need_in = card_size(theme, items)
+    boxes = card_boxes(len(items), text_h=(need_in + size * 1.2 / 72) / (theme.get("size_in", [13.333, 7.5])[1] / 7.5))
     for i, (item, (cbox, nbox, tbox)) in enumerate(zip(items, boxes), start=1):
         x, y, w, h = scaled(cbox, theme)
         card = slide.shapes.add_shape(5, Inches(x), Inches(y), Inches(w), Inches(h))  # rounded rectangle
@@ -158,12 +176,19 @@ def cards(slide, sid, theme, items):
         rect(slide, f"{sid}.card{i}.bar", (cbox[0] + 0.3, cbox[1] + 0.2, 0.9, 0.08), theme, "accent")
         text(slide, f"{sid}.card{i}.no", nbox, theme, f"{i:02d}", size_role="title", color="primary",
              kind="heading", bold=True)
-        t = text(slide, f"{sid}.bullets[{i}]", tbox, theme, str(item).strip(), color="text")
-        for p in t.text_frame.paragraphs:
+        head, detail = _split(item)
+        t = text(slide, f"{sid}.bullets[{i}]", tbox, theme, head, color="text", bold=bool(detail),
+                 kind="heading" if detail else "body")
+        tf = t.text_frame
+        tf.paragraphs[0].runs[0].font.size = Pt(size)
+        tf.paragraphs[0].line_spacing = 1.1
+        if detail:
+            tf.paragraphs[0].space_after = Pt(size * 0.4)
+            p = tf.add_paragraph()
             p.line_spacing = 1.1
-            for r in p.runs:
-                r.font.size = Pt(size)
-        _autofit(t.text_frame)
+            _font(p.add_run(), theme, "body", size - 4, "muted")
+            p.runs[0].text = detail
+        _autofit(tf)
 
 
 def rect(slide, name, box, theme, fill):
@@ -183,6 +208,36 @@ def background(slide, theme, role):
     fill.fore_color.rgb = _rgb(theme, role)
 
 
+def _alpha(shape, pct):
+    """Make a solid fill partly transparent (python-pptx has no API for it)."""
+    clr = shape.fill._xPr.find(qn("a:solidFill"))[0]
+    a = etree.SubElement(clr, qn("a:alpha"))
+    a.set("val", str(int(pct * 1000)))
+
+
+def _oval(slide, name, box, theme, fill, alpha=None):
+    x, y, w, h = scaled(box, theme)
+    shape = slide.shapes.add_shape(9, Inches(x), Inches(y), Inches(w), Inches(h))  # oval
+    shape.name = name
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = _rgb(theme, fill)
+    shape.line.fill.background()
+    shape.shadow.inherit = False
+    if alpha is not None:
+        _alpha(shape, alpha)
+    return shape
+
+
+def hero_art(slide, sid, theme):
+    """Decoration for cover/closing: colour panel on the right with soft circles.
+    Shapes are named Sxx.art* so pmo pull ignores them."""
+    rect(slide, f"{sid}.art", (8.9, 0, 4.433, 7.5), theme, "primary")
+    _oval(slide, f"{sid}.art1", (7.9, 4.6, 3.6, 3.6), theme, "accent")
+    _oval(slide, f"{sid}.art2", (10.2, -1.2, 4.2, 4.2), theme, "on_primary", alpha=14)
+    _oval(slide, f"{sid}.art3", (11.4, 4.2, 1.6, 1.6), theme, "on_primary", alpha=22)
+    rect(slide, f"{sid}.art4", (0.6, 6.7, 2.2, 0.08), theme, "primary")
+
+
 # ---------- layouts ----------
 
 def draw(slide, sid, data, theme, deck_dir):
@@ -191,6 +246,8 @@ def draw(slide, sid, data, theme, deck_dir):
     n = lambda el: f"{sid}.{el}"  # noqa: E731  shape names match edit addresses
 
     if layout in ("cover", "closing"):
+        if not theme.get("template"):
+            hero_art(slide, sid, theme)
         rect(slide, n("bar"), (0.6, 2.3 if layout == "cover" else 2.7, 0.12, 1.5), theme, "accent")
         text(slide, n("title"), boxes["title"], theme, data.get("title"), size_role="cover",
              color="primary", kind="heading", bold=True, anchor=MSO_ANCHOR.MIDDLE)

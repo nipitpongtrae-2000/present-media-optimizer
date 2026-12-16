@@ -10,7 +10,7 @@ BODY = (0.6, 1.6, 12.13, 5.3)
 LAYOUTS = {
     "cover": {
         "fields": {"title": "main title", "subtitle": "optional: presenter / date / tagline"},
-        "boxes": {"title": (0.9, 2.2, 11.5, 1.7), "subtitle": (0.9, 4.0, 11.5, 1.0)},
+        "boxes": {"title": (0.9, 1.9, 7.4, 2.4), "subtitle": (0.9, 4.4, 7.4, 1.0)},
     },
     "section": {
         "fields": {"title": "section name", "subtitle": "optional one line"},
@@ -52,7 +52,7 @@ LAYOUTS = {
     },
     "closing": {
         "fields": {"title": "e.g. ขอบคุณ / next step", "subtitle": "optional contact or call to action"},
-        "boxes": {"title": (0.9, 2.6, 11.5, 1.5), "subtitle": (0.9, 4.2, 11.5, 1.0)},
+        "boxes": {"title": (0.9, 2.2, 7.4, 1.9), "subtitle": (0.9, 4.3, 7.4, 1.0)},
     },
 }
 

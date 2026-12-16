@@ -66,7 +66,8 @@ def pull(deck: Deck, pptx_path: Path = None):
             el = shape.name.split(".", 1)[1]
             m = re.fullmatch(r"bullets\[(\d+)\]", el)
             if m and shape.has_text_frame:  # a bullet drawn as a card
-                card_items[int(m.group(1))] = " ".join(p.text.strip() for p in shape.text_frame.paragraphs).strip()
+                paras = [p.text.strip() for p in shape.text_frame.paragraphs if p.text.strip()]
+                card_items[int(m.group(1))] = paras[0] + (": " + " ".join(paras[1:]) if len(paras) > 1 else "") if paras else ""
                 continue
             if el in SCALAR and shape.has_text_frame:
                 new = _strip_quote("\n".join(p.text for p in shape.text_frame.paragraphs).strip(), el)

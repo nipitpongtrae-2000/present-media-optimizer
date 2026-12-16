@@ -47,12 +47,11 @@ def _overflow(sid, data, theme):
     elif data.get("title") and layout != "quote":
         fits("title", str(data["title"]).split("\n"), sizes["title"])
     if data.get("bullets") and fit.as_cards(data):
+        from .render import card_size
         items = [str(b) for b in data["bullets"]]
-        for i, (_, _, tbox) in enumerate(card_boxes(len(items)), start=1):
-            _, _, w, h = scaled(tbox, theme)
-            need, have = fit.height_pt([items[i - 1]], sizes["body"] - 2, w, fit.TEXT_SPACING), h * 72
-            if need > have * 1.02:
-                issues.append(f"{sid}.bullets[{i}] – too long for a card (~{need / have:.0%}) – shorten, or set style: list")
+        size, _ = card_size(theme, items)
+        if size <= sizes["body"] - 6:
+            issues.append(f"{sid}.bullets – card text too long – shorten the points, or set style: list")
     elif data.get("bullets"):
         fits("bullets", [str(b) for b in data["bullets"]], sizes["body"], 1.7)
     for side in ("left", "right"):
