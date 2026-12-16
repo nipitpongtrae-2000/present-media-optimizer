@@ -363,11 +363,11 @@ def _chart(slide, name, box, theme, spec):
         chart.legend.font.size = Pt(small)
 
 
-def _table(slide, name, box, theme, spec):
+def table_layout(theme, box, spec):
+    """Cells, column widths, row height and font size for a table (shared by pptx and html)."""
     x, y, w, h = scaled(box, theme)
     header, rows = spec.get("header") or [], spec.get("rows") or []
     ncols = max([len(header)] + [len(r) for r in rows])
-    nrows = len(rows) + (1 if header else 0)
     all_rows = ([header] if header else []) + rows
     cells = [[str(r[c]) if c < len(r) else "" for c in range(ncols)] for r in all_rows]
     # column widths follow the longest text in each column (at least 15% each)
@@ -375,7 +375,7 @@ def _table(slide, name, box, theme, spec):
     share = [max(0.15, n / sum(longest)) for n in longest]
     col_w = [w * s / sum(share) for s in share]
     # rows fill the box (up to 1.1in each); font = largest size where every cell fits its row
-    row_h = min(h / max(nrows, 1), 1.1)
+    row_h = min(h / max(len(cells), 1), 1.1)
     small, body = theme["sizes"]["small"], theme["sizes"]["body"]
     size = small
     for cand in range(body + 2, small - 1, -1):
@@ -383,6 +383,15 @@ def _table(slide, name, box, theme, spec):
                for row in cells for c, cell in enumerate(row)):
             size = cand
             break
+    return cells, col_w, row_h, size, bool(header)
+
+
+def _table(slide, name, box, theme, spec):
+    x, y, w, h = scaled(box, theme)
+    cells, col_w, row_h, size, has_head = table_layout(theme, box, spec)
+    header = has_head
+    all_rows = cells
+    nrows, ncols = len(cells), len(col_w)
     gframe = slide.shapes.add_table(nrows, ncols, Inches(x), Inches(y), Inches(w), Inches(row_h * nrows))
     gframe.name = name
     table = gframe.table

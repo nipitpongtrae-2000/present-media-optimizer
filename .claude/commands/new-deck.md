@@ -25,5 +25,5 @@ Then, with as few calls as possible:
   OK สร้างเลย ⭐ / ขอแก้ (Other = type what to change).
 - On OK: `pmo layouts`, write all slide YAMLs (Write, up to 10 per call), then `pmo build` + `pmo check`;
   fix only what check flags. 2–4 short points on a bullets slide are drawn as cards by themselves.
-  Reply with the file path, then one line on how to edit:
-  "พิมพ์บอกได้เลย เช่น 'หน้า 3 หัวข้อ เปลี่ยนเป็น ...' หรือแก้ใน PowerPoint แล้วบอกว่า 'ดึงที่แก้มา'".
+  Then /preview (Artifact or HTML) instead of sending the .pptx, and one line on how to edit:
+  "พิมพ์บอกได้เลย เช่น 'หน้า 3 หัวข้อ เปลี่ยนเป็น ...' หรือคอมเมนต์บนสไลด์ได้เลย พอใจแล้วบอก 'export' เลือกได้ PowerPoint / Google Slides / HTML".

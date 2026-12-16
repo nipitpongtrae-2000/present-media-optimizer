@@ -98,8 +98,35 @@ def _after_edit(deck, sids):
     from .render import build
 
     build(deck)
+    from .html import build_html
+    build_html(deck)  # keep the preview in step with every edit
     report = run(deck, set(sids) if sids else None)
     print("check: " + ("OK" if not report else " | ".join(report)))
+
+
+def cmd_html(a):
+    from .html import build_html
+
+    print(f"built {build_html(Deck(a.deck), a.out).relative_to(ROOT) if not a.out else a.out}")
+
+
+def cmd_export(a):
+    """pptx / html files for the owner. Google Slides = upload the .pptx to Google Drive converted
+    to Slides (Claude does this with the Google Drive connector; by hand: drive.google.com > New > upload)."""
+    from .html import build_html
+    from .render import build
+
+    deck = Deck(a.deck)
+    out = []
+    if a.format in ("pptx", "gslides", "all"):
+        out.append(build(deck))
+    if a.format in ("html", "all"):
+        out.append(build_html(deck))
+    for p in out:
+        print(f"exported {p.relative_to(ROOT)}")
+    if a.format == "gslides":
+        print("next: upload this .pptx to Google Drive as Google Slides (Drive connector create_file, "
+              "or drive.google.com > New > File upload, then Open with Google Slides)")
 
 
 def cmd_set(a):
@@ -195,6 +222,8 @@ def main(argv=None):
     s = sub.add_parser("new", help="scaffold a deck folder"); s.add_argument("deck"); s.add_argument("--theme", default="default"); s.set_defaults(f=cmd_new)
     s = sub.add_parser("outline", help="one line per slide"); s.add_argument("deck"); s.set_defaults(f=cmd_outline)
     s = sub.add_parser("build", help="render .pptx"); s.add_argument("deck"); s.add_argument("--out"); s.set_defaults(f=cmd_build)
+    s = sub.add_parser("html", help="render one self-contained .html (preview/Artifact/export)"); s.add_argument("deck"); s.add_argument("--out"); s.set_defaults(f=cmd_html)
+    s = sub.add_parser("export", help="export <deck> pptx|html|gslides|all"); s.add_argument("deck"); s.add_argument("format", choices=["pptx", "html", "gslides", "all"]); s.set_defaults(f=cmd_export)
     s = sub.add_parser("check", help="rule-based QA"); s.add_argument("deck"); s.add_argument("slides", nargs="*"); s.set_defaults(f=cmd_check)
     s = sub.add_parser("layouts", help="list layouts and fields"); s.add_argument("name", nargs="?"); s.set_defaults(f=cmd_layouts)
     s = sub.add_parser("themes", help="list themes"); s.set_defaults(f=cmd_themes)
