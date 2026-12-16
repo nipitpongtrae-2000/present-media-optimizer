@@ -4,7 +4,7 @@ Every step is one `claude -p --output-format json` run; Claude Code reports what
 input, cache write, cache read, output tokens and total_cost_usd (system prompt + tools included,
 which sim.py leaves out). Each edit is a fresh session, the way the framework is meant to be used.
 
-  framework   this repo: /new-deck, then plain-Thai edit requests
+  framework   this repo loaded as the plugin (--plugin-dir): /pmo:new-deck, then plain-Thai edit requests
   plain       Claude Code in an empty folder with the same refs, no framework (python-pptx by itself)
 
 Usage (needs Claude Code signed in, or ANTHROPIC_API_KEY; costs real money/plan usage):
@@ -56,11 +56,10 @@ def brief_of(case: Path) -> dict:
 def setup(case: Path, approach: str, tmp: Path) -> Path:
     name = case.name
     if approach == "framework":
-        work = tmp / "repo"
-        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(".git", "cases", "decks", "__pycache__", "live_runs.csv"))
-        (work / "decks").mkdir()
-        subprocess.run([sys.executable, "-m", "pmo", "new", name, "--theme", "default"], cwd=work, check=True,
-                       capture_output=True)
+        work = tmp / "project"          # an empty user folder; the framework comes in as the plugin
+        work.mkdir()
+        subprocess.run([sys.executable, str(ROOT / "run_pmo.py"), "new", name, "--theme", "default"], cwd=work,
+                       check=True, capture_output=True)
         shutil.copytree(case / "refs", work / "decks" / name / "refs", dirs_exist_ok=True)
     else:
         work = tmp / "plain"
@@ -73,7 +72,7 @@ def create_prompt(case: Path, approach: str) -> str:
     b = brief_of(case)
     answers = (f"ข้อความหลัก: {b['message']} · ผู้ฟังและเวลา: {b['audience']} · ภาษาไทย")
     if approach == "framework":
-        return (f"/new-deck {case.name}\n{answers} · ข้อมูลอ้างอิงอยู่ใน decks/{case.name}/refs/ · ธีม default\n"
+        return (f"/pmo:new-deck {case.name}\n{answers} · ข้อมูลอ้างอิงอยู่ใน decks/{case.name}/refs/ · ธีม default\n"
                 "ตอบคำถาม wizard ไว้ให้หมดแล้ว และ outline OK ได้เลย ไม่ต้องถามกลับ สร้างจนได้ไฟล์ .pptx")
     return (f"ทำสไลด์ PowerPoint (.pptx) ด้วย python-pptx ไฟล์ชื่อ deck.pptx\n{answers}\n"
             "ข้อมูลอ้างอิงอยู่ในโฟลเดอร์ refs/ · ไม่ต้องถามกลับ สร้างจนได้ไฟล์ .pptx")
@@ -81,7 +80,7 @@ def create_prompt(case: Path, approach: str) -> str:
 
 def edit_prompt(case: Path, approach: str, request: str) -> str:
     if approach == "framework":
-        return f"/edit {case.name} {request}\n(ถ้าไม่แน่ใจ เลือกตัวเลือกที่แนะนำเองได้เลย ไม่ต้องถามกลับ)"
+        return f"/pmo:edit {case.name} {request}\n(ถ้าไม่แน่ใจ เลือกตัวเลือกที่แนะนำเองได้เลย ไม่ต้องถามกลับ)"
     return f"แก้สไลด์ deck.pptx ในโฟลเดอร์นี้: {request}\nไม่ต้องถามกลับ บันทึกทับ deck.pptx"
 
 
@@ -97,9 +96,11 @@ def claude_exe() -> str | None:
     return found
 
 
-def run_claude(prompt: str, cwd: Path, model: str, dry: bool) -> dict:
+def run_claude(prompt: str, cwd: Path, model: str, dry: bool, plugin: bool = False) -> dict:
     cmd = [claude_exe() or "claude", "-p", prompt, "--output-format", "json", "--permission-mode", "acceptEdits",
            "--allowedTools", TOOLS]
+    if plugin:
+        cmd += ["--plugin-dir", str(ROOT)]
     if model:
         cmd += ["--model", model]
     if dry:
@@ -152,7 +153,7 @@ def main():
                 steps += [(f"edit{k}", kind, edit_prompt(case, approach, req))
                           for k, (kind, req) in enumerate(EDITS[:a.edits], start=1)]
                 for step, kind, prompt in steps:
-                    data = run_claude(prompt, work, a.model, a.dry_run)
+                    data = run_claude(prompt, work, a.model, a.dry_run, plugin=approach == "framework")
                     if a.dry_run:
                         continue
                     r = row(case.name, approach, step, kind, data, work)

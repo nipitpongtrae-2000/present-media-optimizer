@@ -15,5 +15,8 @@ pip install -e .                 # `pmo` on PATH from this checkout
 claude --plugin-dir .            # Claude Code with this checkout loaded as the plugin
 claude plugin validate .         # check the manifests
 python bench/sim.py              # simulated token benchmark
+python bench/live.py --cases 1-sales-review --model sonnet   # real tokens via claude -p (signed-in Claude Code)
+python bench/intent/run.py --self-test                     # intent eval scorer check, no Claude
+python bench/intent/run.py --model sonnet                  # 64 Thai edit requests: right target? right change? asked when unclear?
 ```
 Run `pmo check <deck>` on `decks/example` and `decks/mockco-q3` after renderer changes.

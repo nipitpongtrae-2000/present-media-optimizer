@@ -39,7 +39,10 @@ def cmd_outline(a):
         if d.get("bullets"):
             extra = f" ({len(d['bullets'])} bullets)"
         src = f" src={','.join(d['src'])}" if d.get("src") else ""
-        print(f"{sid} | {d.get('layout')} | {title}{extra}{src}")
+        from .shapes import style_of
+        st = style_of(d)
+        lay = f"{d.get('layout')} ({st})" if st and st not in ("list", d.get("layout")) else d.get("layout")
+        print(f"{sid} | {lay} | {title}{extra}{src}")
 
 
 def cmd_build(a):

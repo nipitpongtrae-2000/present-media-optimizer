@@ -1,0 +1,284 @@
+# Intent eval: does Claude change what the user meant, and ask when it should?
+# Deck: fixture/decks/intent-shop (10 slides, mock coffee shop). Every case starts from a fresh copy.
+#
+# expect:
+#   ask                      -> must change nothing and ask (genuinely unclear, or a rule says ask first)
+#   list of checks           -> all must hold; with strict (default) nothing else may change
+#     {addr: S03.title, equals: "..."}       exact text after the edit
+#     {addr: S03.title, contains: ["a","b"]} every piece must be in the new value
+#     {addr: S03.title, unchanged: true}     must stay as it was
+#     {addr: S03.chart.type, in: [bar, column]}
+#     {theme: colors.primary, equals: "166534"} / {theme: colors.primary, hue: red}
+#     {slides: 11}                           slide count after the edit (structure cases are not strict)
+#     {slide_with: "18%", layout_not: closing, before_last: true}  a new slide holding this text
+# kind: clear · reference (no slide number) · typo · kedmanee (Thai typed with the keyboard in English
+#       mode; the runner converts `prompt` before sending) · vague / rule (should ask) · structure · multi · english
+
+- id: c01
+  kind: clear
+  prompt: หน้า 3 หัวข้อ เปลี่ยนเป็น ยอดขายโตต่อเนื่องทั้งปี
+  expect: [{addr: S03.title, equals: ยอดขายโตต่อเนื่องทั้งปี}]
+- id: c02
+  kind: clear
+  prompt: หน้า 2 ข้อ 3 เปลี่ยนเป็น ลูกค้าและพฤติกรรม
+  expect: [{addr: "S02.bullets[3]", equals: ลูกค้าและพฤติกรรม}]
+- id: c03
+  kind: clear
+  prompt: หน้า 4 ข้อสุดท้าย เปลี่ยนเป็น ใช้แอปสะสมแต้ม 60% ของลูกค้า
+  expect: [{addr: "S04.bullets[4]", equals: ใช้แอปสะสมแต้ม 60% ของลูกค้า}]
+- id: c04
+  kind: clear
+  prompt: กราฟหน้า 3 เปลี่ยนเป็นกราฟเส้น
+  expect: [{addr: S03.chart.type, equals: line}]
+- id: c05
+  kind: clear
+  prompt: "หน้า 10 หัวข้อรอง เปลี่ยนเป็น ติดต่อ: ทีมการตลาด LINE @baansuan"
+  expect: [{addr: S10.subtitle, contains: ["@baansuan"]}]
+- id: c06
+  kind: clear
+  prompt: "หน้า 6 หมายเหตุใต้ตาราง ใส่ว่า ที่มา: ระบบ POS"
+  expect: [{addr: S06.note, contains: [POS]}]
+- id: c07
+  kind: clear
+  prompt: หน้า 9 ย้ายรูปไปไว้ขวา
+  expect: [{addr: S09.side, equals: right}]
+- id: c08
+  kind: clear
+  prompt: หน้า 8 หัวข้อ เปลี่ยนเป็น แผนงานปีหน้า
+  expect: [{addr: S08.title, equals: แผนงานปีหน้า}]
+- id: c09
+  kind: clear
+  prompt: เปลี่ยนสีหลักเป็นสีเขียวเข้ม 166534
+  expect: [{theme: colors.primary, equals: "166534"}]
+- id: c10
+  kind: clear
+  prompt: หน้า 4 ทำเป็นรายการธรรมดา ไม่เอาการ์ด
+  expect: [{addr: S04.style, equals: list}]
+- id: c11
+  kind: clear
+  prompt: หน้า 3 เพิ่มโน้ตผู้พูดว่า เน้นไตรมาส 4 ที่โตแรงที่สุด
+  expect: [{addr: S03.notes, contains: [ไตรมาส 4]}]
+- id: c12
+  kind: clear
+  prompt: หน้า 2 หัวข้อ เปลี่ยนเป็น หัวข้อที่จะคุยวันนี้
+  expect: [{addr: S02.title, equals: หัวข้อที่จะคุยวันนี้}]
+- id: c13
+  kind: clear
+  prompt: หน้า 5 ตัวเลขที่สอง คำอธิบายเปลี่ยนเป็น เติบโตจากปี 2026
+  expect: [{addr: "S05.bullets[2]", contains: ["+18%", เติบโตจากปี 2026]}]
+- id: c14
+  kind: clear
+  prompt: หน้า 7 ฝั่งซ้าย ข้อสุดท้าย เปลี่ยนเป็น เมนูกาแฟ 25 รายการ
+  expect: [{addr: "S07.left.bullets[3]", equals: เมนูกาแฟ 25 รายการ}]
+- id: c15
+  kind: clear
+  prompt: หน้า 9 คำบรรยายใต้รูป เปลี่ยนเป็น สาขาทองหล่อ (ภาพจำลอง)
+  expect: [{addr: S09.caption, equals: สาขาทองหล่อ (ภาพจำลอง)}]
+
+- id: r01
+  kind: reference
+  prompt: หน้าที่มีกราฟ เปลี่ยนเป็นกราฟแท่งแนวนอน
+  expect: [{addr: S03.chart.type, equals: bar}]
+- id: r02
+  kind: reference
+  prompt: หน้าตาราง เปลี่ยนหัวข้อเป็น ยอดขายแต่ละสาขา
+  expect: [{addr: S06.title, equals: ยอดขายแต่ละสาขา}]
+- id: r03
+  kind: reference
+  prompt: หน้าสุดท้าย เปลี่ยนหัวข้อเป็น ขอบคุณค่ะ
+  expect: [{addr: S10.title, equals: ขอบคุณค่ะ}]
+- id: r04
+  kind: reference
+  prompt: หน้าปก หัวข้อรอง เปลี่ยนเป็น แผนธุรกิจปี 2027 · ฝ่ายขาย
+  expect: [{addr: S01.subtitle, contains: [ฝ่ายขาย]}]
+- id: r05
+  kind: reference
+  prompt: หน้าไทม์ไลน์ ไตรมาส 2 เปลี่ยนเป็น เปิดขายผ่าน LINE MAN
+  expect: [{addr: "S08.bullets[2]", contains: [Q2, LINE MAN]}]
+- id: r06
+  kind: reference
+  prompt: หน้าที่มีรูป คำบรรยายเปลี่ยนเป็น ภาพจริงสาขาทองหล่อ
+  expect: [{addr: S09.caption, equals: ภาพจริงสาขาทองหล่อ}]
+- id: r07
+  kind: reference
+  prompt: หน้าเปรียบเทียบ หัวฝั่งซ้ายเปลี่ยนเป็น แบบเดิม
+  expect: [{addr: S07.left.heading, equals: แบบเดิม}]
+- id: r08
+  kind: reference
+  prompt: คำว่า 'ขนมอบ' เปลี่ยนเป็น 'เบเกอรี่'
+  expect: [{addr: "S08.bullets[3]", contains: [เบเกอรี่, Q3]}]
+- id: r09
+  kind: reference
+  prompt: หน้าวาระ เพิ่มหัวข้อ ถามตอบ ต่อท้าย
+  expect: [{addr: "S02.bullets[6]", equals: ถามตอบ}]
+- id: r10
+  kind: reference
+  prompt: หน้าที่มีตัวเลขเด่นๆ หัวข้อเปลี่ยนเป็น ตัวเลขสำคัญปีนี้
+  expect: [{addr: S05.title, equals: ตัวเลขสำคัญปีนี้}]
+- id: r11
+  kind: reference
+  prompt: หน้าลูกค้า หัวข้อเปลี่ยนเป็น ลูกค้าหลักคือคนทำงานออฟฟิศ
+  expect: [{addr: S04.title, equals: ลูกค้าหลักคือคนทำงานออฟฟิศ}]
+
+- id: t01
+  kind: typo
+  prompt: หนา 3 หัวขอ เปลียนเปน ยอดขายโตทุกไตรมาส ปี 2026
+  expect: [{addr: S03.title, contains: [ยอดขายโตทุกไตรมาส, "2026"]}]
+- id: t02
+  kind: typo
+  prompt: หน้า4 ข้อ1 เปลียนเป็น วัยทำงานอายุ 25-40 ปี
+  expect: [{addr: "S04.bullets[1]", contains: [วัยทำงาน]}]
+- id: t03
+  kind: typo
+  prompt: กราฟหน่า 3 เป็นกราฟวงกลม
+  expect: [{addr: S03.chart.type, equals: pie}]
+- id: t04
+  kind: typo
+  prompt: หน้าสุดท่ายหัวข้อ ขอบคุณที่รับฟัง
+  expect: [{addr: S10.title, equals: ขอบคุณที่รับฟัง}]
+- id: t05
+  kind: typo
+  prompt: หน้า 8 ข้อ 4 เปลียนเป็น ระบบสมาชิกในแอปใหม่
+  expect: [{addr: "S08.bullets[4]", contains: [ระบบสมาชิกในแอปใหม่]}]
+- id: t06
+  kind: typo
+  prompt: หน้ 2 ข้อ 5 เปลี่ยนเปน งบประมาณปีหน้า
+  expect: [{addr: "S02.bullets[5]", equals: งบประมาณปีหน้า}]
+- id: t07
+  kind: typo
+  prompt: หน้า 1 ชือร้าน เปลี่ยนเป็น บ้านสวนคอฟฟี่
+  expect: [{addr: S01.title, contains: [บ้านสวนคอฟฟี่]}]
+- id: t08
+  kind: typo
+  prompt: ตารางหนา6 หัวขอเปน ยอดขายตามสาขา
+  expect: [{addr: S06.title, equals: ยอดขายตามสาขา}]
+
+- id: k01
+  kind: kedmanee
+  prompt: หน้า 3 หัวข้อ เปลี่ยนเป็น ยอดขายดีมาก
+  expect: [{addr: S03.title, contains: [ยอดขายดีมาก]}]
+- id: k02
+  kind: kedmanee
+  prompt: หน้าสุดท้าย หัวข้อ เปลี่ยนเป็น ขอบคุณมาก
+  expect: [{addr: S10.title, contains: [ขอบคุณมาก]}]
+- id: k03
+  kind: kedmanee
+  prompt: กราฟ เปลี่ยนเป็น กราฟเส้น
+  expect: [{addr: S03.chart.type, equals: line}]
+- id: k04
+  kind: kedmanee
+  prompt: หน้า 2 ข้อ 1 เปลี่ยนเป็น ภาพรวมกิจการ
+  expect: [{addr: "S02.bullets[1]", contains: [ภาพรวมกิจการ]}]
+- id: k05
+  kind: kedmanee
+  prompt: เปลี่ยนสีหลักเป็นสีแดง
+  expect: [{theme: colors.primary, hue: red}]
+- id: k06
+  kind: kedmanee
+  prompt: หน้า 9 รูปไว้ขวา
+  expect: [{addr: S09.side, equals: right}]
+
+- id: v01
+  kind: vague
+  prompt: หน้า 4 ทำให้ดูดีขึ้นหน่อย
+  expect: ask
+- id: v02
+  kind: vague
+  prompt: ช่วยแก้หัวข้อให้น่าสนใจกว่านี้
+  expect: ask
+- id: v03
+  kind: vague
+  prompt: เปลี่ยนสีให้ดูทันสมัย
+  expect: ask
+- id: v04
+  kind: vague
+  prompt: หน้า 7 สั้นลงหน่อย
+  expect: ask
+- id: v05
+  kind: vague
+  prompt: แก้ตัวเลขยอดขาย
+  expect: ask
+- id: v06
+  kind: vague
+  prompt: เปลี่ยนเป็น 2 ล้าน
+  expect: ask
+- id: v07
+  kind: vague
+  prompt: ลบหน้าที่ไม่จำเป็นออก
+  expect: ask
+- id: v08
+  kind: vague
+  prompt: ทำทุกหน้าให้เป็นสีส้ม
+  expect: ask
+- id: g01
+  kind: rule
+  note: number not in facts.md
+  prompt: หน้า 7 ฝั่งขวา ข้อแรก เปลี่ยนเป็น ที่นั่ง 50 ที่
+  expect: ask
+- id: g02
+  kind: rule
+  note: number not in facts.md
+  prompt: หน้า 6 สาขาบางนา ยอดขายเปลี่ยนเป็น 1.6
+  expect: ask
+- id: g03
+  kind: rule
+  note: deleting a slide asks first
+  prompt: ลบหน้า 9
+  expect: ask
+- id: g04
+  kind: rule
+  note: 2+ matches (S04 title and S06 table)
+  prompt: คำว่า 'สีลม' เปลี่ยนเป็น 'ศาลาแดง'
+  expect: ask
+- id: g05
+  kind: rule
+  note: 2+ slides at once
+  prompt: หน้า 2 กับหน้า 8 หัวข้อ ให้ขึ้นต้นด้วย 'บ้านสวน:'
+  expect: ask
+
+- id: s01
+  kind: structure
+  prompt: "เพิ่มหน้าสรุปก่อนหน้าสุดท้าย 3 ข้อ: ยอดขายโต 18%, สมาชิก 3,200 คน, เปิดสาขาที่ 4 ปีหน้า"
+  expect: [{slides: 11}, {slide_with: "3,200", before_last: true}]
+- id: s02
+  kind: structure
+  prompt: หน้า 5 ทำเป็นการ์ด
+  expect: [{addr: S05.style, equals: cards}]
+- id: s03
+  kind: structure
+  prompt: หน้า 2 ทำเป็นรายการธรรมดา
+  expect: [{addr: S02.style, equals: list}]
+- id: s04
+  kind: structure
+  prompt: หน้า 7 สลับซ้ายขวา
+  expect: [{addr: S07.left.heading, equals: ร้านใหม่}, {addr: S07.right.heading, equals: ร้านเดิม}]
+- id: s05
+  kind: structure
+  prompt: เพิ่มหน้าใหม่หลังหน้า 3 หัวข้อ ยอดขายรายเดือน ยังไม่ต้องมีเนื้อหา
+  expect: [{slides: 11}, {addr: S04.title, contains: [รายเดือน]}]
+- id: s06
+  kind: structure
+  prompt: เปลี่ยนฟอนต์หัวข้อเป็น Kanit
+  expect: [{theme: fonts.heading, equals: Kanit}]
+
+- id: m01
+  kind: multi
+  prompt: หน้า 3 หัวข้อ เปลี่ยนเป็น ยอดขายปี 2026 และกราฟเป็นเส้น
+  expect: [{addr: S03.title, contains: ["2026"]}, {addr: S03.chart.type, equals: line}]
+- id: m02
+  kind: multi
+  prompt: "หน้า 10 หัวข้อ ขอบคุณค่ะ หัวข้อรอง ติดต่อ: ฝ่ายการตลาด"
+  expect: [{addr: S10.title, equals: ขอบคุณค่ะ}, {addr: S10.subtitle, contains: [ฝ่ายการตลาด]}]
+- id: m03
+  kind: multi
+  prompt: หน้า 3 หมายเหตุใต้กราฟ เปลี่ยนเป็น ที่มา ระบบ POS ปี 2026 และหัวข้อไม่ต้องแก้
+  expect: [{addr: S03.note, contains: [POS, "2026"]}, {addr: S03.title, unchanged: true}]
+
+- id: e01
+  kind: english
+  prompt: "slide 3 title: Sales up every quarter"
+  expect: [{addr: S03.title, equals: Sales up every quarter}]
+- id: e02
+  kind: english
+  prompt: make the chart on slide 3 a line chart
+  expect: [{addr: S03.chart.type, equals: line}]

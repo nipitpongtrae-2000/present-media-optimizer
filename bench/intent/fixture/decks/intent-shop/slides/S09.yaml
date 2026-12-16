@@ -1,0 +1,10 @@
+layout: image-text
+title: บรรยากาศร้านสาขาใหม่
+image: refs/shop.jpg
+bullets:
+- โทนไม้อบอุ่น
+- มีมุมทำงาน
+- ที่จอดรถ 10 คัน
+caption: ภาพจำลองสาขาทองหล่อ
+src:
+- F6

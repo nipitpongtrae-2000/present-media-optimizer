@@ -1,0 +1,18 @@
+layout: chart
+title: ยอดขายโตทุกไตรมาส
+chart:
+  type: column
+  categories:
+  - Q1
+  - Q2
+  - Q3
+  - Q4
+  series:
+    ยอดขาย (ล้านบาท):
+    - 1.2
+    - 1.5
+    - 1.7
+    - 2.1
+note: 'ที่มา: ระบบ POS'
+src:
+- F1
