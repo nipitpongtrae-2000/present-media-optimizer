@@ -1,0 +1,38 @@
+{
+  "name": "mockco",
+  "imported_from": "mockco-template.pptx",
+  "template": "template.pptx",
+  "size_in": [
+    13.333,
+    7.5
+  ],
+  "colors": {
+    "bg": "FFFFFF",
+    "surface": "ECFDF5",
+    "text": "1F2937",
+    "muted": "4B5563",
+    "primary": "0F766E",
+    "on_primary": "FFFFFF",
+    "accent": "F97316"
+  },
+  "chart": [
+    "0F766E",
+    "F97316",
+    "0EA5E9",
+    "A3E635",
+    "E11D48",
+    "6366F1"
+  ],
+  "fonts": {
+    "heading": "Prompt",
+    "body": "Sarabun",
+    "web": "Noto Sans Thai"
+  },
+  "sizes": {
+    "cover": 48,
+    "title": 34,
+    "body": 22,
+    "small": 14,
+    "big_number": 96
+  }
+}

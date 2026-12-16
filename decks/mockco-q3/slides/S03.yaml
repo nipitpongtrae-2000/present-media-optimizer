@@ -1,0 +1,9 @@
+layout: chart
+title: ยอดขายโตทุกเดือน
+chart:
+  type: column
+  categories: [ก.ค., ส.ค., ก.ย.]
+  series:
+    ยอดขาย (ล้านบาท): [24.87, 26.87, 30.07]
+note: ที่มา sales-q3-mock.csv (ข้อมูลจำลอง)
+src: [F2]

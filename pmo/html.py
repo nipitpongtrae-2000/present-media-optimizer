@@ -15,7 +15,7 @@ from . import fit
 from . import theme as th
 from .deck import Deck
 from .layouts import LAYOUTS, card_boxes, scaled
-from .render import _split, card_size, list_size, table_layout, _is_number
+from .render import _split, card_size, hero_shapes, list_size, table_layout, _is_number
 
 E = _h.escape
 
@@ -197,12 +197,9 @@ def slide_html(sid, data, theme, deck_dir, number):
     bg = "bg"
     n = lambda el: f"{sid}.{el}"  # noqa: E731
     if layout in ("cover", "closing"):
-        if not t.get("template"):
-            cv.rect((8.9, 0, 4.433, 7.5), "primary")
-            cv.add(f'<i class="r" style="{cv.pos((7.9, 4.6, 3.6, 3.6))};background:{cv.c("accent")};border-radius:50%"></i>')
-            cv.add(f'<i class="r" style="{cv.pos((10.2, -1.2, 4.2, 4.2))};background:{cv.c("on_primary")};opacity:.14;border-radius:50%"></i>')
-            cv.add(f'<i class="r" style="{cv.pos((11.4, 4.2, 1.6, 1.6))};background:{cv.c("on_primary")};opacity:.22;border-radius:50%"></i>')
-            cv.rect((0.6, 6.7, 2.2, 0.08), "primary")
+        for kind, box, fill, alpha in hero_shapes(t):
+            extra = ("border-radius:50%;" if kind == "oval" else "") + (f"opacity:{alpha / 100}" if alpha else "")
+            cv.rect(box, fill, extra)
         cv.rect((0.6, 2.3 if layout == "cover" else 2.7, 0.12, 1.5), "accent")
         cv.text(n("title"), boxes["title"], data.get("title"), S["cover"], "primary", True, "heading", anchor="middle")
         cv.text(n("subtitle"), boxes["subtitle"], data.get("subtitle"), S["body"], "muted")
@@ -299,6 +296,8 @@ def build_html(deck: Deck, out=None) -> Path:
     slides = deck.slides()
     title = next((d.get("title") for _, d in slides if d.get("layout") == "cover"), deck.name)
     fh, fb = theme["fonts"]["heading"], theme["fonts"]["body"]
+    wh, wb = th.web_font(theme, "heading"), th.web_font(theme, "body")
+    fams = "&".join(f"family={f.replace(' ', '+')}:wght@400;700" for f in dict.fromkeys([wh, wb]))
     w, h = theme.get("size_in", [13.333, 7.5])
     body = "".join(slide_html(sid, d, theme, deck.path, i) for i, (sid, d) in enumerate(slides, start=1))
     doc = f"""<!DOCTYPE html>
@@ -306,8 +305,8 @@ def build_html(deck: Deck, out=None) -> Path:
 <title>{E(str(title))}</title>
 <meta name="claude:search" content="Slide deck preview with {len(slides)} slides in Thai, shown as 16:9 slides stacked down the page with a Present button for full-screen slideshow. Generated from the deck's YAML source for review before export to PowerPoint, Google Slides or HTML.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
-<style>:root{{--fh:"{fh}","Noto Sans Thai",sans-serif;--fb:"{fb}","Noto Sans Thai",sans-serif;--pri:#{th.color(theme, 'primary')};--ar:{w / h:.4f}}}{CSS}</style>
+<link href="https://fonts.googleapis.com/css2?{fams}&display=swap" rel="stylesheet">
+<style>:root{{--fh:"{fh}","{wh}",sans-serif;--fb:"{fb}","{wb}",sans-serif;--pri:#{th.color(theme, 'primary')};--ar:{w / h:.4f}}}{CSS}</style>
 </head><body>
 <header><b>{E(str(title))}</b><span>{len(slides)} สไลด์ · <button id="pres" type="button">นำเสนอ</button></span></header>
 <main>{body}</main>

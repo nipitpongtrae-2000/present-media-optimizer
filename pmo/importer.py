@@ -71,7 +71,7 @@ def import_theme(src: str, name: str) -> Path:
             "accent": c["accent2"] or DEFAULT["colors"]["accent"],
         },
         "chart": [v for k, v in c.items() if k.startswith("accent") and v] or DEFAULT["chart"],
-        "fonts": {"heading": face("majorFont"), "body": face("minorFont")},
+        "fonts": {"heading": face("majorFont"), "body": face("minorFont"), "web": DEFAULT["fonts"].get("web", "Noto Sans Thai")},
         "sizes": DEFAULT["sizes"],
     }
     out = THEMES / re.sub(r"[^a-z0-9_-]+", "-", name.lower())

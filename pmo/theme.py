@@ -24,6 +24,20 @@ def load(name: str) -> dict:
     return merged
 
 
+# Thai-capable fonts that Google Slides and Google Fonts both have
+GOOGLE_THAI = {"Noto Sans Thai", "Noto Serif Thai", "Noto Sans Thai Looped", "Sarabun", "Prompt", "Kanit", "Mitr",
+               "Bai Jamjuree", "IBM Plex Sans Thai", "IBM Plex Sans Thai Looped", "Chakra Petch", "Niramit", "K2D",
+               "Krub", "Mali", "Pridi", "Taviraj", "Trirong", "Athiti", "Chonburi", "Itim", "Pattaya", "Sriracha",
+               "Thasadith", "Charm", "Charmonman", "Srisakdi", "Fahkwang", "KoHo", "Kodchasan", "Anuphan"}
+
+
+def web_font(theme: dict, kind: str) -> str:
+    """The font to use where only Google Fonts exist (Google Slides, HTML): the theme's own font if
+    Google has it, else fonts.web (default Noto Sans Thai)."""
+    face = theme["fonts"].get(kind, "")
+    return face if face in GOOGLE_THAI else (theme["fonts"].get("web") or "Noto Sans Thai")
+
+
 def list_names() -> list:
     return sorted(p.parent.name for p in THEMES.glob("*/theme.json"))
 

@@ -37,6 +37,7 @@ def table(path: Path) -> str:
     for c in numeric:
         vals = [_num(r[c]) for r in rows if r[c] != ""]
         out.append(f"- {c}: sum {_fmt(sum(vals))}, mean {_fmt(st.mean(vals))}, min {_fmt(min(vals))}, max {_fmt(max(vals))}")
+    cats = []
     for c in cols:
         if c in numeric:
             continue
@@ -45,12 +46,39 @@ def table(path: Path) -> str:
             groups.setdefault(r[c], []).append(r)
         if len(groups) > MAX_GROUPS or len(groups) == len(rows):
             continue
+        cats.append((c, groups))
+        timeish = all(re.match(r"^\d{4}[-/]\d{1,2}|^Q\d|^\d{1,2}/\d{4}", g) for g in groups)
         out.append(f"- by {c}:")
-        for g, rs in sorted(groups.items(), key=lambda kv: -len(kv[1])):
-            means = ", ".join(f"{n} mean {_fmt(st.mean([_num(r[n]) for r in rs if r[n] != '']))}"
-                              for n in numeric if n.lower() not in ("id",))
-            out.append(f"  - {g}: {len(rs)} rows" + (f"; {means}" if means else ""))
+        order = sorted(groups) if timeish else sorted(groups, key=lambda g: -_sum(groups[g], numeric[0]) if numeric else -len(groups[g]))
+        for g in order:
+            rs = groups[g]
+            stats = "; ".join(f"{n} sum {_fmt(_sum(rs, n))} ({_sum(rs, n) / (_sum(rows, n) or 1):.0%}), mean {_fmt(st.mean(_vals(rs, n)))}"
+                              for n in numeric if _vals(rs, n))
+            out.append(f"  - {g}: {len(rs)} rows" + (f"; {stats}" if stats else ""))
+        if timeish and len(order) > 1:
+            for n in numeric:
+                a, b = _sum(groups[order[0]], n), _sum(groups[order[-1]], n)
+                if a:
+                    out.append(f"  - {n} change {order[0]} -> {order[-1]}: {_fmt(a)} -> {_fmt(b)} ({(b - a) / a:+.1%})")
+    # one cross-tab of the first two grouping columns, first numeric column (ready for a chart/table)
+    if len(cats) >= 2 and numeric:
+        (c1, g1), (c2, g2) = cats[0], cats[1]
+        n = numeric[0]
+        k2 = list(g2)
+        out.append(f"- {n} sum by {c1} x {c2}:")
+        out.append("| " + c1 + " | " + " | ".join(k2) + " | total |")
+        for a in (sorted(g1) if all(re.match(r"^\d{4}", x) for x in g1) else g1):
+            cells = [_sum([r for r in g1[a] if r[c2] == b], n) for b in k2]
+            out.append(f"| {a} | " + " | ".join(_fmt(x) for x in cells) + f" | {_fmt(sum(cells))} |")
     return "\n".join(out)
+
+
+def _vals(rows, col):
+    return [_num(r[col]) for r in rows if r[col] != "" and _num(r[col]) is not None]
+
+
+def _sum(rows, col):
+    return round(sum(_vals(rows, col)), 6)
 
 
 def text(path: Path) -> str:

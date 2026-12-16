@@ -17,6 +17,28 @@ _width = fit.width
 _lines = fit.lines
 
 
+def _is_year(n: str) -> bool:
+    """2026, 2569 (Thai year) etc. are dates, not facts to verify."""
+    return n.isdigit() and len(n) == 4 and (1990 <= int(n) <= 2100 or 2530 <= int(n) <= 2650)
+
+
+def _rounded_from(n: str, facts) -> bool:
+    """81.8 on a slide is fine when facts say 81.81; 25 is fine for 25.3. Needs 2+ significant digits."""
+    digits = n.replace(".", "").lstrip("0")
+    if len(digits) < 2:
+        return False
+    d = len(n.split(".")[1]) if "." in n else 0
+    v = float(n)
+    for f in facts:
+        try:
+            fv = float(f)
+        except ValueError:
+            continue
+        if fv != v and round(fv, d) == v:
+            return True
+    return False
+
+
 def _numbers(s: str):
     out = set()
     for m in NUM.findall(s):
@@ -95,7 +117,9 @@ def check_slide(deck: Deck, sid: str, data: dict, theme: dict, fact_numbers):
     issues += _overflow(sid, data, theme)
     if fact_numbers is not None:
         for addr, value in texts(data):
-            for n in _numbers(value) - fact_numbers:
+            for n in sorted(_numbers(value) - fact_numbers):
+                if _is_year(n) or _rounded_from(n, fact_numbers):
+                    continue
                 issues.append(f"{sid}.{addr} – number {n} not found in facts.md – verify or add a fact")
     return issues
 

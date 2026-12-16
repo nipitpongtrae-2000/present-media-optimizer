@@ -228,14 +228,36 @@ def _oval(slide, name, box, theme, fill, alpha=None):
     return shape
 
 
+HERO = [  # (kind, box, fill, alpha) for cover/closing decoration; shared with html.py
+    ("rect", (8.9, 0, 4.433, 7.5), "primary", None),
+    ("oval", (7.9, 4.6, 3.6, 3.6), "accent", None),
+    ("oval", (10.2, -1.2, 4.2, 4.2), "on_primary", 14),
+    ("oval", (11.4, 4.2, 1.6, 1.6), "on_primary", 22),
+    ("rect", (0.6, 6.7, 2.2, 0.08), "primary", None),
+]
+# with an imported template the bottom edge often holds the company's footer/logo: stay above it
+HERO_TEMPLATE = [
+    ("rect", (8.9, 0, 4.433, 6.9), "primary", None),
+    ("oval", (8.2, 3.9, 2.6, 2.6), "accent", None),
+    ("oval", (10.2, -1.2, 4.2, 4.2), "on_primary", 14),
+    ("oval", (11.4, 4.6, 1.4, 1.4), "on_primary", 22),
+]
+
+
+def hero_shapes(theme):
+    if theme.get("hero") is False:
+        return []
+    return HERO_TEMPLATE if theme.get("template") else HERO
+
+
 def hero_art(slide, sid, theme):
     """Decoration for cover/closing: colour panel on the right with soft circles.
-    Shapes are named Sxx.art* so pmo pull ignores them."""
-    rect(slide, f"{sid}.art", (8.9, 0, 4.433, 7.5), theme, "primary")
-    _oval(slide, f"{sid}.art1", (7.9, 4.6, 3.6, 3.6), theme, "accent")
-    _oval(slide, f"{sid}.art2", (10.2, -1.2, 4.2, 4.2), theme, "on_primary", alpha=14)
-    _oval(slide, f"{sid}.art3", (11.4, 4.2, 1.6, 1.6), theme, "on_primary", alpha=22)
-    rect(slide, f"{sid}.art4", (0.6, 6.7, 2.2, 0.08), theme, "primary")
+    Shapes are named Sxx.art* so pmo pull ignores them. Theme "hero": false turns it off."""
+    for i, (kind, box, fill, alpha) in enumerate(hero_shapes(theme)):
+        if kind == "rect":
+            rect(slide, f"{sid}.art{i}", box, theme, fill)
+        else:
+            _oval(slide, f"{sid}.art{i}", box, theme, fill, alpha=alpha)
 
 
 # ---------- layouts ----------
@@ -246,8 +268,7 @@ def draw(slide, sid, data, theme, deck_dir):
     n = lambda el: f"{sid}.{el}"  # noqa: E731  shape names match edit addresses
 
     if layout in ("cover", "closing"):
-        if not theme.get("template"):
-            hero_art(slide, sid, theme)
+        hero_art(slide, sid, theme)
         rect(slide, n("bar"), (0.6, 2.3 if layout == "cover" else 2.7, 0.12, 1.5), theme, "accent")
         text(slide, n("title"), boxes["title"], theme, data.get("title"), size_role="cover",
              color="primary", kind="heading", bold=True, anchor=MSO_ANCHOR.MIDDLE)
@@ -445,9 +466,13 @@ def _blank_layout(prs):
     return min(prs.slide_layouts, key=lambda l: len(l.placeholders))
 
 
-def build(deck: Deck, out=None, autofit=True) -> Path:
+def build(deck: Deck, out=None, autofit=True, web_fonts=False) -> Path:
+    """web_fonts=True swaps in theme fonts.web (a Google Font that can draw Thai) for Google Slides,
+    which has no Leelawadee UI / Tahoma-style system fonts."""
     AUTOFIT["on"] = autofit
     theme = th.load(deck.theme_name)
+    if web_fonts:
+        theme["fonts"]["heading"], theme["fonts"]["body"] = th.web_font(theme, "heading"), th.web_font(theme, "body")
     prs = _base(theme)
     blank = _blank_layout(prs)
     slides = deck.slides()

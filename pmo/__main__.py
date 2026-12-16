@@ -142,14 +142,17 @@ def cmd_export(a):
     deck = Deck(a.deck)
     out_dir = deck.path / "export"
     out = []
-    if a.format in ("pptx", "gslides", "all"):
+    if a.format in ("pptx", "all"):
         out.append(_publish(build(deck), out_dir / f"{deck.name}.pptx"))
+    if a.format == "gslides":
+        # same deck with a Google Font for Thai; this is the file to upload (kept in build/, not an export)
+        out.append(build(deck, deck.path / "build" / f"{deck.name}-gslides.pptx", web_fonts=True))
     if a.format in ("html", "all"):
         out.append(_publish(build_html(deck), out_dir / f"{deck.name}.html"))
     for p in out:
         print(f"exported {p.relative_to(ROOT)}")
     if a.format == "gslides":
-        print("next: upload this .pptx to Google Drive as Google Slides, then trash Slides exports older than "
+        print("next: upload build/<deck>-gslides.pptx to Google Drive as Google Slides, then trash Slides exports older than "
               f"the newest {KEEP} (see gslides: lines in brief.md)")
 
 
