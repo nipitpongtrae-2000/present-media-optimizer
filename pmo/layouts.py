@@ -17,7 +17,9 @@ LAYOUTS = {
         "boxes": {"title": (0.9, 2.7, 11.5, 1.4), "subtitle": (0.9, 4.2, 11.5, 0.8)},
     },
     "bullets": {
-        "fields": {"title": "the slide's message as a claim", "bullets": "list, max 5; indent a line with 2 spaces for a sub-point"},
+        "fields": {"title": "the slide's message as a claim",
+                   "bullets": "list, max 5; indent a line with 2 spaces for a sub-point. 2-4 short flat points are drawn as cards automatically",
+                   "style": "optional: list (never cards) | cards"},
         "boxes": {"title": TITLE, "bullets": BODY},
     },
     "two-col": {
@@ -61,6 +63,23 @@ SIZE_ROLE = {
     "title": "title", "subtitle": "body", "bullets": "body", "left": "body", "right": "body",
     "caption": "small", "note": "small", "label": "body", "number": "big_number", "quote": "title", "by": "body",
 }
+
+
+def card_boxes(n, text_h=None):
+    """Geometry for n cards in the body area: (card, number, text) boxes, 16:9 inches.
+    With text_h (inches of text actually needed) the cards shrink to fit and sit centred
+    in the body area, instead of tall cards with an empty bottom."""
+    x0, y0, w, h = 0.6, 1.95, 12.13, 4.75
+    if text_h is not None:
+        new_h = max(3.0, min(h, 1.3 + text_h + 0.5))
+        y0, h = y0 + (h - new_h) / 2, new_h
+    gap = 0.3
+    cw = (w - gap * (n - 1)) / n
+    out = []
+    for i in range(n):
+        x = x0 + i * (cw + gap)
+        out.append(((x, y0, cw, h), (x + 0.3, y0 + 0.35, cw - 0.6, 0.8), (x + 0.3, y0 + 1.3, cw - 0.6, h - 1.6)))
+    return out
 
 
 def scaled(box, theme):

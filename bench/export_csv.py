@@ -11,11 +11,15 @@ agg = defaultdict(lambda: [0, 0, 0, 0])
 for c in d["calls"]:
     a = agg[(c["case"], c["approach"], c["phase"])]
     a[0] += 1; a[1] += c["input"]; a[2] += c["cached"]; a[3] += c["output"]
+# price of a cache read relative to fresh input: 0.1 on most models, 0.05 on Opus 5.5 / Sonnet 5.5
+# (platform.claude.com/docs/en/build-with-claude/prompt-caching). Pass e.g. --cache-read 0.05
+import sys
+CACHE_READ = float(sys.argv[sys.argv.index("--cache-read") + 1]) if "--cache-read" in sys.argv else 0.1
 rows = []
 for (case, ap, ph), (n, i, ca, o) in sorted(agg.items()):
     rows.append(dict(case=case, approach=ap, step=ph, step_order=0 if ph == "create" else int(ph[4:]),
                      kind="create" if ph == "create" else kinds[case][ph], calls=n, input=i, cached=ca, output=o,
-                     tokens=i + o, cost=round((i - ca) + 0.1 * ca + 5 * o)))
+                     tokens=i + o, cost=round((i - ca) + CACHE_READ * ca + 5 * o)))
 with open(HERE / "token_runs.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0]))
     w.writeheader()

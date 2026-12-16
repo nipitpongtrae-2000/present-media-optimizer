@@ -6,13 +6,14 @@ from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
+from . import fit
 from . import theme as th
 from .deck import Deck
-from .layouts import LAYOUTS, SIZE_ROLE, scaled
+from .layouts import LAYOUTS, SIZE_ROLE, card_boxes, scaled
 
 CHART_TYPES = {
     "bar": XL_CHART_TYPE.BAR_CLUSTERED,
@@ -84,10 +85,35 @@ def text(slide, name, box, theme, value, *, size_role="body", color="text", kind
     return shape
 
 
-def bullets(slide, name, box, theme, items, heading=None, size_role="body"):
+# PowerPoint only shrinks text with normAutofit after the owner edits it; LibreOffice shrinks it
+# right away, so previews are built without it to show the real size.
+AUTOFIT = {"on": True}
+
+
+def _autofit(tf):
+    if AUTOFIT["on"]:
+        tf.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
+
+
+def _paras(items, heading=None):
+    return ([str(heading)] if heading else []) + [str(i).strip() for i in items or []]
+
+
+def list_size(theme, box, items, heading=None):
+    """Font size that fills the box: few short points get bigger text (up to ~1.45x body)."""
+    body = theme["sizes"]["body"]
+    _, _, w, h = scaled(box, theme)
+    return fit.best_size(_paras(items, heading), w, h, lo=body, hi=round(body * 1.45))
+
+
+def bullets(slide, name, box, theme, items, heading=None, size=None):
     shape = _box(slide, name, box, theme)
     tf = shape.text_frame
-    size = theme["sizes"][size_role]
+    size = size or list_size(theme, box, items, heading)
+    _autofit(tf)
+    _, _, w, h = scaled(box, theme)
+    if fit.height_pt(_paras(items, heading), size, w) < h * 72 * 0.55:
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE  # short list: centre it, no empty bottom half
     first = True
     if heading:
         p = tf.paragraphs[0]
@@ -105,6 +131,39 @@ def bullets(slide, name, box, theme, items, heading=None, size_role="body"):
         _font(p.add_run(), theme, "body", size - 4 * level, "text" if level == 0 else "muted")
         p.runs[0].text = item.strip()
     return shape
+
+
+def cards(slide, sid, theme, items):
+    """2-4 short points as side-by-side cards. Each card's text box is named Sxx.bullets[i],
+    so edits (pmo set Sxx.bullets[2]) and pmo pull work exactly as for a list."""
+    body = theme["sizes"]["body"]
+    boxes = card_boxes(len(items))
+    # one size for all cards so they look even
+    size = min(fit.best_size([str(it)], scaled(t, theme)[2], scaled(t, theme)[3], lo=body - 2, hi=body + 8,
+                             spacing=fit.TEXT_SPACING, fill=0.85)
+               for it, (_, _, t) in zip(items, boxes))
+    # +1 line of slack: Thai wraps at spaces, so narrow cards break earlier than the estimate
+    need_in = max(fit.height_pt([str(it)], size, scaled(t, theme)[2], 1.1) + size * 1.2
+                  for it, (_, _, t) in zip(items, boxes)) / 72
+    boxes = card_boxes(len(items), text_h=need_in / (theme.get("size_in", [13.333, 7.5])[1] / 7.5))
+    for i, (item, (cbox, nbox, tbox)) in enumerate(zip(items, boxes), start=1):
+        x, y, w, h = scaled(cbox, theme)
+        card = slide.shapes.add_shape(5, Inches(x), Inches(y), Inches(w), Inches(h))  # rounded rectangle
+        card.name = f"{sid}.card{i}"
+        card.adjustments[0] = 0.06
+        card.fill.solid()
+        card.fill.fore_color.rgb = _rgb(theme, "surface")
+        card.line.fill.background()
+        card.shadow.inherit = False
+        rect(slide, f"{sid}.card{i}.bar", (cbox[0] + 0.3, cbox[1] + 0.2, 0.9, 0.08), theme, "accent")
+        text(slide, f"{sid}.card{i}.no", nbox, theme, f"{i:02d}", size_role="title", color="primary",
+             kind="heading", bold=True)
+        t = text(slide, f"{sid}.bullets[{i}]", tbox, theme, str(item).strip(), color="text")
+        for p in t.text_frame.paragraphs:
+            p.line_spacing = 1.1
+            for r in p.runs:
+                r.font.size = Pt(size)
+        _autofit(t.text_frame)
 
 
 def rect(slide, name, box, theme, fill):
@@ -155,14 +214,19 @@ def draw(slide, sid, data, theme, deck_dir):
          color="primary", kind="heading", bold=True, anchor=MSO_ANCHOR.MIDDLE)
     rect(slide, n("rule"), (0.6, 1.42, 1.2, 0.06), theme, "accent")
 
-    if layout == "bullets":
+    if layout == "bullets" and fit.as_cards(data):
+        cards(slide, sid, theme, data["bullets"])
+    elif layout == "bullets":
         bullets(slide, n("bullets"), boxes["bullets"], theme, data.get("bullets"))
     elif layout == "two-col":
+        cols = {}
         for side in ("left", "right"):
             col = data.get(side) or {}
-            if isinstance(col, list):
-                col = {"bullets": col}
-            bullets(slide, n(side), boxes[side], theme, col.get("bullets"), heading=col.get("heading"))
+            cols[side] = {"bullets": col} if isinstance(col, list) else col
+        # same size on both sides
+        size = min(list_size(theme, boxes[s], c.get("bullets"), c.get("heading")) for s, c in cols.items())
+        for side, col in cols.items():
+            bullets(slide, n(side), boxes[side], theme, col.get("bullets"), heading=col.get("heading"), size=size)
     elif layout == "image":
         _picture(slide, n("image"), boxes["image"], theme, deck_dir / data["image"])
         text(slide, n("caption"), boxes["caption"], theme, data.get("caption"), size_role="small",
@@ -299,7 +363,8 @@ def _blank_layout(prs):
     return min(prs.slide_layouts, key=lambda l: len(l.placeholders))
 
 
-def build(deck: Deck, out=None) -> Path:
+def build(deck: Deck, out=None, autofit=True) -> Path:
+    AUTOFIT["on"] = autofit
     theme = th.load(deck.theme_name)
     prs = _base(theme)
     blank = _blank_layout(prs)

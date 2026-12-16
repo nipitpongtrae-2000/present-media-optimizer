@@ -22,7 +22,7 @@ Framework สำหรับทำ PowerPoint (.pptx) ด้วย Claude Code �
 ```bash
 pip install -r requirements.txt
 claude            # เปิด Claude Code ในโฟลเดอร์นี้
-/new-deck         # wizard ถามทีละข้อ: เป้าหมาย ผู้ฟัง reference ข้อมูล theme
+/new-deck         # wizard ถามทีละข้อ กดเลือกคำตอบได้ หรือพิมพ์เองในขั้นเดียวกัน
 ```
 
 ## แก้สไลด์แบบง่าย (สำหรับผู้ใช้)
@@ -68,10 +68,17 @@ python -m pmo theme-set default colors.primary 047857 --deck example
 ## Layout ที่มี
 cover, section, bullets, two-col, image, chart (bar/column/line/pie), table, big-number, quote, closing
 
+**ขนาดตัวอักษรปรับเอง (v0.4):** ข้อความน้อยตัวอักษรจะใหญ่ขึ้นจนเต็มพื้นที่ (สูงสุด ~1.45 เท่า) และจัดกึ่งกลางแนวตั้ง
+สไลด์ bullets ที่มี 2–4 ข้อสั้นๆ จะวาดเป็น **การ์ด** ให้อัตโนมัติ ใส่ `style: list` ถ้าอยากได้รายการธรรมดา
+แก้การ์ดได้เหมือนเดิม (`pmo set <deck> S04.bullets[2] "..."` หรือแก้ใน PowerPoint แล้ว `pmo pull`)
+
 ดูตัวอย่างครบทุกส่วนได้ที่ `decks/example/`
 
 ## ผลทดสอบ token (`bench/`)
 - `python bench/cases.py` สร้าง 5 เคสตัวอย่าง (ข้อมูลจำลอง)
 - `python bench/sim.py` จำลองการสร้าง + แก้ 5 รอบ เทียบ 4 วิธี (framework v0.2, v0.1, แชทสร้างใหม่ทุกรอบ, agent แก้สคริปต์) ได้ `bench/results.json` และ `bench/token_runs.csv`
 - ผลโดยย่อ (v0.3): ตอนแก้ใช้ ~1,900 token/ครั้ง เทียบกับ ~14,800 (แชท) และ ~9,800 (agent); ตอนสร้าง ค่าใช้จ่ายเทียบเท่าต่ำกว่าแชท ~17% และใช้ token น้อยที่สุดในทุกเคส (สร้าง+แก้ 5 รอบ)
-- ตัวเลขเป็นค่าประมาณจากจำนวนตัวอักษร (ไทย 2 ตัว/token อื่นๆ 3.5 ตัว/token) ยังไม่ได้วัดจาก API จริง
+- ตัวเลขเป็นค่าประมาณจากจำนวนตัวอักษร (ไทย 2 ตัว/token อื่นๆ 3.5 ตัว/token) และไม่รวม system prompt ของ Claude Code
+- **วัดจริง:** `python bench/live.py --cases 1-sales-review --model sonnet` รันแต่ละขั้นผ่าน `claude -p --output-format json`
+  เก็บ token จริง (input, cache read/write, output) และค่าใช้จ่ายลง `bench/live_runs.csv` เทียบ framework กับ Claude Code เปล่า
+  (ใช้โควตา/เงินจริง ลอง `--dry-run` ก่อน)

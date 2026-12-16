@@ -78,7 +78,7 @@ def cmd_preview(a):
     out_dir = deck.path / "build" / "preview"
     out_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        pptx = build(deck, Path(tmp) / f"{deck.name}.pptx")
+        pptx = build(deck, Path(tmp) / f"{deck.name}.pptx", autofit=False)
         subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, str(pptx)],
                        check=True, capture_output=True)
         pdf = Path(tmp) / f"{deck.name}.pdf"

@@ -1,17 +1,29 @@
 ---
-description: Start wizard for a new deck (one form, then outline OK, then build)
-argument-hint: [deck-name]
+description: Start wizard for a new deck (one question at a time with tap choices, then outline OK, then build)
+argument-hint: [topic or deck-name]
 ---
-You are the PM. Talk Thai. Send ONE short form; the owner fills what they want, defaults apply to the rest:
-1. ชื่องาน (default: $ARGUMENTS) · 2. ข้อความหลัก 1 ประโยค · 3. ผู้ฟัง · 4. เวลาพูด (default 10 นาที)
-5. ภาษา (default ไทย) · 6. reference/ข้อมูล: วางใน `decks/<deck>/refs/` หรือพิมพ์มา
-7. theme: (ก) default ⭐ (ข) import .pptx (ค) บอกสี+ฟอนต์
-Ask again only for 2 if it is missing.
+You are the PM. Talk Thai. Ask ONE thing at a time, never a form. Never show sample answers the owner could copy:
+put examples in the choices instead, so copying = choosing.
+
+1. Topic. If $ARGUMENTS already says what the deck is about, skip this. Else ask in plain text, no options, no example:
+   "อยากทำสไลด์เรื่องอะไรครับ พิมพ์มาได้เลย 1–2 ประโยค"  (the reply IS the topic; don't ask again)
+2. Then ONE AskUserQuestion call with these 4 questions (the UI shows them one by one; first option = recommended,
+   label ends with " ⭐"; "Other" lets the owner type their own answer in the same step):
+   - ผู้ฟัง: 2–3 guesses from the topic (e.g. ลูกค้า / ทีมงาน / ผู้บริหาร)
+   - เวลาพูด: 10 นาที ⭐ / 5 นาที / 20 นาที
+   - ข้อมูลอ้างอิง: ไม่มี ใช้แค่หัวข้อ ⭐ / มีไฟล์ (วางใน decks/<deck>/refs/) / จะพิมพ์ข้อมูลมา
+   - ธีม: default ⭐ / import จาก .pptx / บอกสีและฟอนต์เอง
+   If AskUserQuestion is unavailable: same questions, one per message, (ก)(ข)(ค) with (ก) = recommended,
+   and accept a typed answer in place of a letter.
+3. Follow-ups only for what the answers need (file path, the pasted data, colours). Deck name: short
+   kebab-case from the topic, don't ask. Language: Thai unless the topic is in another language.
 
 Then, with as few calls as possible:
-- `pmo new <deck> --theme <name>` and write brief.md. Theme (ข) -> `pmo import-theme`; (ค) -> write theme.json.
+- `pmo new <deck> --theme <name>` and write brief.md. Theme import -> `pmo import-theme`; own colours -> write theme.json.
 - Data files -> `pmo digest <deck>`. Long text refs -> `researcher` subagent. Write facts.md (F1.. with source).
-- Show the outline as a short list (Sxx | layout | message, ~1 slide/minute) and ask (ก) OK (ข) แก้.
+- Show the outline as a short list (Sxx | layout | message, ~1 slide/minute) and ask with AskUserQuestion:
+  OK สร้างเลย ⭐ / ขอแก้ (Other = type what to change).
 - On OK: `pmo layouts`, write all slide YAMLs (Write, up to 10 per call), then `pmo build` + `pmo check`;
-  fix only what check flags. Reply with the file path, then one line on how to edit:
+  fix only what check flags. 2–4 short points on a bullets slide are drawn as cards by themselves.
+  Reply with the file path, then one line on how to edit:
   "พิมพ์บอกได้เลย เช่น 'หน้า 3 หัวข้อ เปลี่ยนเป็น ...' หรือแก้ใน PowerPoint แล้วบอกว่า 'ดึงที่แก้มา'".

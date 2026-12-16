@@ -4,22 +4,17 @@ import re
 import unicodedata
 from pathlib import Path
 
+from . import fit
 from . import theme as th
 from .deck import Deck, texts
-from .layouts import LAYOUTS, SIZE_ROLE, scaled
+from .layouts import LAYOUTS, SIZE_ROLE, card_boxes, scaled
 
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 MAX_BULLETS = 6
 
 
-def _width(s: str) -> int:
-    # Thai vowel/tone marks above/below a consonant take no horizontal space
-    return sum(1 for ch in s if unicodedata.category(ch) != "Mn")
-
-
-def _lines(paragraphs, size, box_w_in):
-    cpl = max(1, int(box_w_in * 72 / (size * 0.52)))
-    return sum(max(1, math.ceil(_width(p) / cpl)) for p in paragraphs)
+_width = fit.width
+_lines = fit.lines
 
 
 def _numbers(s: str):
@@ -51,7 +46,14 @@ def _overflow(sid, data, theme):
         fits("title", str(data["title"]).split("\n"), sizes["cover"])
     elif data.get("title") and layout != "quote":
         fits("title", str(data["title"]).split("\n"), sizes["title"])
-    if data.get("bullets"):
+    if data.get("bullets") and fit.as_cards(data):
+        items = [str(b) for b in data["bullets"]]
+        for i, (_, _, tbox) in enumerate(card_boxes(len(items)), start=1):
+            _, _, w, h = scaled(tbox, theme)
+            need, have = fit.height_pt([items[i - 1]], sizes["body"] - 2, w, fit.TEXT_SPACING), h * 72
+            if need > have * 1.02:
+                issues.append(f"{sid}.bullets[{i}] – too long for a card (~{need / have:.0%}) – shorten, or set style: list")
+    elif data.get("bullets"):
         fits("bullets", [str(b) for b in data["bullets"]], sizes["body"], 1.7)
     for side in ("left", "right"):
         col = data.get(side)

@@ -59,10 +59,15 @@ def pull(deck: Deck, pptx_path: Path = None):
             continue
         data = yaml.safe_load(f.read_text(encoding="utf-8"))
         before = yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
+        card_items = {}
         for shape in slide.shapes:
             if not shape.name.startswith(sid + "."):
                 continue
             el = shape.name.split(".", 1)[1]
+            m = re.fullmatch(r"bullets\[(\d+)\]", el)
+            if m and shape.has_text_frame:  # a bullet drawn as a card
+                card_items[int(m.group(1))] = " ".join(p.text.strip() for p in shape.text_frame.paragraphs).strip()
+                continue
             if el in SCALAR and shape.has_text_frame:
                 new = _strip_quote("\n".join(p.text for p in shape.text_frame.paragraphs).strip(), el)
                 old = str(data.get(el, ""))
@@ -104,6 +109,12 @@ def pull(deck: Deck, pptx_path: Path = None):
                 data["table"] = t
             elif el == "chart":
                 pass  # chart data is edited with pmo set, not in PowerPoint
+        if card_items:
+            items = [card_items[k] for k in sorted(card_items) if card_items[k]]
+            old = [str(b) for b in data.get("bullets") or []]
+            if items != old:
+                changes.append((f"{sid}.bullets", old, items))
+                data["bullets"] = items
         notes = slide.notes_slide.notes_text_frame.text.strip() if slide.has_notes_slide else ""
         if notes != str(data.get("notes") or "").strip() and (notes or data.get("notes")):
             changes.append((f"{sid}.notes", data.get("notes"), notes))

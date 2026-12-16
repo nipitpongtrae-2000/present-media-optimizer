@@ -16,6 +16,8 @@ PowerPoint decks made with AI, cheap on tokens, edited precisely. Talk to the ow
    PowerPoint edits come back with `pmo pull <deck> [file.pptx]` (text only; layout and colours come from YAML/theme).
 6. All state is in the deck folder: start a fresh session for editing (`/clear`) and nothing is lost.
 
+Bullets slides with 2-4 short flat points render as cards by themselves (`style: list` to keep a list); font size fits the text.
+
 ## Deck folder
 brief.md (`theme:`) · refs/ (+ `_digest.md`) · facts.md (F1.. with source) · slides/Sxx.yaml · CHANGELOG.md · build/<deck>.pptx
 
