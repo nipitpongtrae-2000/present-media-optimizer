@@ -15,11 +15,15 @@ The first `pmo` run installs its Python libraries once (needs Python 3.9+); tell
 3. Small edits = ONE command, no file reads, no subagent:
    `pmo set <deck> S03.bullets[2] "text"` (also `.title`, `.chart.type`, `.left.bullets[1]`, `S03` = whole slide)
    `pmo insert <deck> S07 "{layout: bullets, ...}"` · `pmo delete <deck> S05` · `pmo theme-set <theme> colors.primary 047857 --deck <deck>`
-   Don't know the address? `pmo find <deck> "words"`. Wrong change? `pmo undo <deck>`.
+   Swap a word everywhere: `pmo replace <deck> "old" "new"`. Don't know the address? `pmo find <deck> "words"`. Wrong change? `pmo undo <deck>`.
+   Never edit Sxx.yaml by hand for an edit: the commands refuse numbers not in facts.md and word swaps in 2+ places
+   (they print NOT CHANGED) so you ask the user first, then rerun with `--ok` / `--all`.
    Each prints one plain line (`แก้หน้า 3 หัวข้อ: A -> B`) + check result; repeat that line to the user, rebuilds, and logs to CHANGELOG.md.
 4. Read the smallest thing: `pmo outline` (1 line/slide), `pmo get <deck> S03.title`. Never open all slides.
 5. The user may type edits in plain Thai or edit the .pptx in PowerPoint. Follow `/pmo:edit` (steps in `${CLAUDE_PLUGIN_ROOT}/commands/edit.md`)
-   for any change request, even without the slash: map their words to an address, act when sure, ask with choices when not.
+   for any change request, even without the slash. Ask first ONLY for: outcome words (ดูดีขึ้น/น่าสนใจ), a missing target or value,
+   0 or 2+ matches, 2+ slides or slide delete, a number not in facts.md. A clear target + new text = act now, no question.
+   Latin gibberish like "sohk 3" = Thai typed in English mode: `pmo th "<text>"` decodes it; then act as usual (not a reason to ask).
    PowerPoint edits come back with `pmo pull <deck> [file.pptx]` (text only; layout and colours come from YAML/theme).
 6. Work loop: preview (`/pmo:preview`: HTML/Artifact from the same YAML) -> user comments -> edit -> when happy `/pmo:export`
    (PowerPoint, Google Slides via Google Drive, HTML; user picks).

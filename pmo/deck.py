@@ -60,9 +60,11 @@ def texts(data: dict):
             for i, b in enumerate(col.get("bullets") or [], start=1):
                 yield f"{side}.bullets[{i}]", str(b)
     table = data.get("table") or {}
-    for r, row in enumerate(([table.get("header")] if table.get("header") else []) + (table.get("rows") or [])):
-        for c, cell in enumerate(row):
-            yield f"table[{r}][{c}]", str(cell)
+    for c, cell in enumerate(table.get("header") or [], start=1):
+        yield f"table.header[{c}]", str(cell)
+    for r, row in enumerate(table.get("rows") or [], start=1):
+        for c, cell in enumerate(row, start=1):
+            yield f"table.rows[{r}][{c}]", str(cell)
     chart = data.get("chart") or {}
     for name, values in (chart.get("series") or {}).items():
         for v in values:

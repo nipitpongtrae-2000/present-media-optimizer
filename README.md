@@ -74,6 +74,7 @@ Layout ที่มี: cover, section, bullets, two-col, compare (เปรี�
 **ตรวจก่อนส่ง:** `pmo qa <deck>` ตรวจข้อความล้น ตัวอักษรเล็กเกิน ที่ว่างเยอะเกิน โลโก้ทับข้อความ สีจางอ่านยาก และตัวเลขที่ไม่มีที่มา แล้วทำภาพ**เฉพาะหน้าที่มีปัญหา**ให้ Claude ดูและแก้ ไม่เกิน 2 รอบ จึงไม่เปลือง token กับหน้าที่ดีอยู่แล้ว
 
 **ทุกการแก้สรุปกลับ 1 บรรทัด** เช่น `แก้หน้า 3 หัวข้อ: ยอดขาย -> ยอดขายโต 20%` ถ้าไม่ตรงที่ต้องการ บอก "ย้อนกลับ" ได้ทันที
+ระบบจะหยุดถามก่อนเมื่อ: ตัวเลขใหม่ไม่มีใน facts.md, คำที่จะเปลี่ยนอยู่หลายที่, แก้หลายหน้าพร้อมกัน หรือคำสั่งกว้างๆ อย่าง "ทำให้ดูดีขึ้น" ส่วนภาษาไทยที่พิมพ์ตอนแป้นเป็นภาษาอังกฤษ (เช่น `sohk 3`) จะถูกแปลงกลับให้เอง
 
 ### ใส่รูป
 วางไฟล์รูปไว้ใน `decks/<deck>/refs/` (.jpg .png .webp .gif หรือใส่ลิงก์ https ก็ได้) แล้วพิมพ์บอก เช่น
@@ -158,6 +159,8 @@ A bullets slide written as 'number: label' x2-4 becomes big numbers, 'Q1 2027: .
 Also `compare` (two panels with VS). `pmo qa <deck>` runs every check (overflow, small font, empty space, logo overlap,
 low contrast, numbers not in facts) and pictures only the flagged slides for Claude to fix, max 2 rounds.
 Every edit is confirmed in one plain line, e.g. `แก้หน้า 3 หัวข้อ: Sales -> Sales up 20%`.
+Edits stop and ask first when a new number isn't in facts.md, a word is in 2+ places, 2+ slides would change, or the ask
+is vague ("make it look better"). Thai typed with the keyboard left in English mode is decoded (`pmo th "sohk 3"` -> หน้า 3).
 
 ### Pictures
 Drop pictures in `decks/<deck>/refs/` (.jpg .png .webp .gif, or an https link) and ask: "add a picture slide with office.jpg",

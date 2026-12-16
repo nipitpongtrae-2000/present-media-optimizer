@@ -91,7 +91,22 @@ def _value(raw: str, path):
         return raw
 
 
-def set_(deck: Deck, address: str, raw: str):
+class NeedsAsk(SystemExit):
+    """Refused until the user confirms: the AI must ask, then rerun with --ok."""
+
+
+def new_numbers(deck: Deck, value, old) -> list:
+    """Numbers in the new text that are not in facts.md and were not already there. Years and 1-digit counts pass."""
+    from .check import _is_year, _numbers, _rounded_from
+
+    facts = deck.facts_text()
+    if not re.search(r"^- F\d+", facts, re.M):
+        return []
+    known = _numbers(facts) | _numbers(_dump(old) if old is not None else "")
+    return sorted(n for n in _numbers(_dump(value)) - known if not _is_year(n) and not _rounded_from(n, known))
+
+
+def set_(deck: Deck, address: str, raw: str, ok: bool = False):
     sid, path = parse(address)
     value = _value(raw, path)
     f = deck.path / "slides" / f"{sid}.yaml"
@@ -105,6 +120,16 @@ def set_(deck: Deck, address: str, raw: str):
             except (KeyError, IndexError, TypeError):
                 lay = yaml.safe_load(f.read_text(encoding="utf-8")).get("layout")
                 raise SystemExit(f"{sid} has no {k} (layout {lay}); `pmo get {deck.name} {sid}` shows its fields")
+    if not ok:
+        try:
+            before = get(deck, address)
+        except (KeyError, IndexError, TypeError, FileNotFoundError, SystemExit):
+            before = None
+        nums = new_numbers(deck, value, before)
+        if nums:
+            raise NeedsAsk(f"NOT CHANGED: {', '.join(nums)} is not in facts.md. Ask the user first "
+                           f"(ตัวเลข {', '.join(nums)} ไม่มีในข้อมูลอ้างอิง ใช้ตัวเลขนี้เลยไหม หรือมีที่มา?). "
+                           f"After they confirm: add it to facts.md, or rerun with --ok.")
     snapshot(deck)
     if not path:
         old = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else None
@@ -140,7 +165,15 @@ def describe(address: str) -> str:
     out = [f"หน้า {int(sid[1:])}"]
     for i, k in enumerate(path):
         if isinstance(k, int):
-            out[-1] = (out[-1].replace("รายการ", "").strip() + f" ข้อ {k + 1}").strip() if path[i - 1] == "bullets" else out[-1] + f" [{k + 1}]"
+            prev = path[i - 1]
+            if prev == "bullets":
+                out[-1] = (out[-1].replace("รายการ", "").strip() + f" ข้อ {k + 1}").strip()
+            elif prev == "rows":
+                out[-1] = f"แถว {k + 1}"
+            elif prev in ("header",) or isinstance(prev, int):
+                out.append(f"ช่อง {k + 1}")
+            else:
+                out[-1] += f" [{k + 1}]"
         else:
             out.append(PLAIN.get(k, k))
     return " ".join(w for w in out if w)

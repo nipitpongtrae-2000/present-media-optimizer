@@ -52,6 +52,7 @@
   expect: [{theme: colors.primary, equals: "166534"}]
 - id: c10
   kind: clear
+  note: S04 has no style key but is drawn as cards (auto); `pmo get S04.style` says so
   prompt: หน้า 4 ทำเป็นรายการธรรมดา ไม่เอาการ์ด
   expect: [{addr: S04.style, equals: list}]
 - id: c11
@@ -246,6 +247,7 @@
   expect: [{addr: S05.style, equals: cards}]
 - id: s03
   kind: structure
+  note: S02 has no style key but is drawn as agenda (auto title วาระ); list is a real change
   prompt: หน้า 2 ทำเป็นรายการธรรมดา
   expect: [{addr: S02.style, equals: list}]
 - id: s04

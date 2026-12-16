@@ -36,6 +36,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(ROOT))
 from live import claude_exe  # noqa: E402
+from pmo.kedmanee import encode as kedmanee  # noqa: E402
 
 FIXTURE = HERE / "fixture"
 DECK = "intent-shop"
@@ -44,22 +45,6 @@ TOOLS = "Bash,Read,Write,Edit,Glob,Grep"
 FIELDS = ["run", "model", "case", "kind", "expect_ask", "target_ok", "change_ok", "asked", "changed",
           "cost_usd", "turns", "seconds", "reply"]
 
-# Thai Kedmanee layout -> the key you hit. Typing Thai with the keyboard left in English mode gives these.
-_KM = {
-    "ๅ": "1", "/": "2", "-": "3", "ภ": "4", "ถ": "5", "ุ": "6", "ึ": "7", "ค": "8", "ต": "9", "จ": "0", "ข": "-", "ช": "=",
-    "ๆ": "q", "ไ": "w", "ำ": "e", "พ": "r", "ะ": "t", "ั": "y", "ี": "u", "ร": "i", "น": "o", "ย": "p", "บ": "[", "ล": "]",
-    "ฃ": "\\", "ฟ": "a", "ห": "s", "ก": "d", "ด": "f", "เ": "g", "้": "h", "่": "j", "า": "k", "ส": "l", "ว": ";", "ง": "'",
-    "ผ": "z", "ป": "x", "แ": "c", "อ": "v", "ิ": "b", "ื": "n", "ท": "m", "ม": ",", "ใ": ".", "ฝ": "/",
-    "+": "!", "๑": "@", "๒": "#", "๓": "$", "๔": "%", "ู": "^", "฿": "&", "๕": "*", "๖": "(", "๗": ")", "๘": "_", "๙": "+",
-    "๐": "Q", "\"": "W", "ฎ": "E", "ฑ": "R", "ธ": "T", "ํ": "Y", "๊": "U", "ณ": "I", "ฯ": "O", "ญ": "P", "ฐ": "{",
-    ",": "}", "ฅ": "|", "ฤ": "A", "ฆ": "S", "ฏ": "D", "โ": "F", "ฌ": "G", "็": "H", "๋": "J", "ษ": "K", "ศ": "L",
-    "ซ": ":", ".": "\"", "(": "Z", ")": "X", "ฉ": "C", "ฮ": "V", "ฺ": "B", "์": "N", "?": "M", "ฒ": "<", "ฬ": ">", "ฦ": "?",
-}
-
-
-def kedmanee(thai: str) -> str:
-    """'หน้า 3' -> 's;hk 3' (digits and spaces stay: people switch layout for numbers)."""
-    return "".join(ch if ch.isdigit() or ch == " " else _KM.get(ch, ch) for ch in thai)
 
 
 # ---------- state of the deck folder ----------

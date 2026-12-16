@@ -206,15 +206,24 @@ def cmd_set(a):
     from .edit import describe, get, set_, short
 
     deck = Deck(a.deck)
-    sid, old = set_(deck, a.address, a.value)
+    sid, old = set_(deck, a.address, a.value, ok=a.ok)
     print(f"แก้{describe(a.address)}: {short(old)} -> {short(get(deck, a.address))}  ({a.address})")
     _after_edit(deck, [sid])
 
 
 def cmd_get(a):
-    from .edit import _dump, get
+    from .edit import _dump, get, parse
+    from .shapes import style_of
 
-    print(_dump(get(Deck(a.deck), a.address)))
+    deck = Deck(a.deck)
+    sid, path = parse(a.address)
+    data = deck.slide(sid)
+    if path == ["style"] and "style" not in data and data.get("layout") == "bullets":
+        print(f"{style_of(data)}  (auto, from the content; `pmo set {a.deck} {sid}.style list` changes it)")
+        return
+    print(_dump(get(deck, a.address)))
+    if not path and data.get("layout") == "bullets":
+        print(f"# drawn as: {data.get('style') or style_of(data)}")
 
 
 def cmd_insert(a):
@@ -277,13 +286,52 @@ def cmd_digest(a):
     print(run(Deck(a.deck)))
 
 
-def cmd_find(a):
+def _hits(deck, text):
     from .deck import texts
 
+    q = text.lower()
+    return [(sid, addr, t) for sid, d in deck.slides() for addr, t in texts(d) if q in t.lower()]
+
+
+def cmd_find(a):
+    from .kedmanee import decode, looks_mistyped
+
     deck = Deck(a.deck)
-    q = a.text.lower()
-    hits = [f"{sid}.{addr}: {t}" for sid, d in deck.slides() for addr, t in texts(d) if q in t.lower()]
-    print("\n".join(hits[:20]) if hits else "not found")
+    hits = _hits(deck, a.text)
+    if not hits and looks_mistyped(a.text):
+        print(f"(typed in English mode? read as: {decode(a.text)})")
+        hits = _hits(deck, decode(a.text))
+    print("\n".join(f"{sid}.{addr}: {t}" for sid, addr, t in hits[:20]) if hits else "not found")
+    if len(hits) > 1:
+        print(f"{len(hits)} matches: ask the user which one (or all) before changing")
+
+
+def cmd_replace(a):
+    """Swap a word wherever it appears. One match: done. 2+ matches: lists them and changes nothing unless --all."""
+    from .edit import describe, get, set_, short
+
+    deck = Deck(a.deck)
+    hits = _hits(deck, a.old)
+    if not hits:
+        sys.exit(f"'{a.old}' not found")
+    if len(hits) > 1 and not a.all:
+        lines = "\n".join(f"  {describe(f'{sid}.{addr}')}: {t}" for sid, addr, t in hits)
+        raise SystemExit(f"NOT CHANGED: '{a.old}' is in {len(hits)} places. Ask the user: all of them, or which one?\n{lines}\n"
+                         f"After they answer: rerun with --all, or `pmo set` the one they chose.")
+    sids = []
+    for sid, addr, t in hits:
+        full = f"{sid}.{addr}"
+        old = get(deck, full)
+        set_(deck, full, str(old).replace(a.old, a.new), ok=a.ok)
+        print(f"แก้{describe(full)}: {short(old)} -> {short(get(deck, full))}  ({full})")
+        sids.append(sid)
+    _after_edit(deck, sorted(set(sids)))
+
+
+def cmd_th(a):
+    from .kedmanee import decode
+
+    print(decode(a.text))
 
 
 def cmd_undo(a):
@@ -329,7 +377,7 @@ def main(argv=None):
     s = sub.add_parser("themes", help="list themes"); s.set_defaults(f=cmd_themes)
     s = sub.add_parser("import-theme", help="theme from a .pptx"); s.add_argument("file"); s.add_argument("name"); s.set_defaults(f=cmd_import)
     s = sub.add_parser("preview", help="PNG per slide (needs LibreOffice)"); s.add_argument("deck"); s.add_argument("slides", nargs="*"); s.set_defaults(f=cmd_preview)
-    s = sub.add_parser("set", help="edit one element: set <deck> S03.bullets[2] 'text'"); s.add_argument("deck"); s.add_argument("address"); s.add_argument("value"); s.set_defaults(f=cmd_set)
+    s = sub.add_parser("set", help="edit one element: set <deck> S03.bullets[2] 'text'"); s.add_argument("deck"); s.add_argument("address"); s.add_argument("value"); s.add_argument("--ok", action="store_true", help="the user confirmed a number not in facts.md"); s.set_defaults(f=cmd_set)
     s = sub.add_parser("get", help="print one element"); s.add_argument("deck"); s.add_argument("address"); s.set_defaults(f=cmd_get)
     s = sub.add_parser("insert", help="insert slide: insert <deck> S07 '{layout: bullets, ...}'"); s.add_argument("deck"); s.add_argument("after"); s.add_argument("value"); s.set_defaults(f=cmd_insert)
     s = sub.add_parser("delete", help="delete a slide and renumber"); s.add_argument("deck"); s.add_argument("sid"); s.set_defaults(f=cmd_delete)
@@ -338,6 +386,8 @@ def main(argv=None):
     s = sub.add_parser("logo", help="logo <theme> <file.png|none> [--pos bottom-left|bottom-right|top-right] [--deck d]"); s.add_argument("theme"); s.add_argument("file"); s.add_argument("--pos", choices=["bottom-left", "bottom-right", "top-right"]); s.add_argument("--deck"); s.set_defaults(f=cmd_logo)
     s = sub.add_parser("digest", help="summarise refs/ data with code -> refs/_digest.md"); s.add_argument("deck"); s.set_defaults(f=cmd_digest)
     s = sub.add_parser("find", help="find element addresses by text"); s.add_argument("deck"); s.add_argument("text"); s.set_defaults(f=cmd_find)
+    s = sub.add_parser("replace", help="replace <deck> 'old' 'new' [--all]: swap a word; 2+ places asks first"); s.add_argument("deck"); s.add_argument("old"); s.add_argument("new"); s.add_argument("--all", action="store_true"); s.add_argument("--ok", action="store_true"); s.set_defaults(f=cmd_replace)
+    s = sub.add_parser("th", help="decode Thai typed in English mode: th 'sohk 3' -> หน้า 3"); s.add_argument("text"); s.set_defaults(f=cmd_th)
     s = sub.add_parser("undo", help="undo the last set/insert/delete/theme-set"); s.add_argument("deck"); s.set_defaults(f=cmd_undo)
     s = sub.add_parser("pull", help="bring text edited in PowerPoint back into the slides"); s.add_argument("deck"); s.add_argument("file", nargs="?"); s.set_defaults(f=cmd_pull)
     a = p.parse_args(argv)
