@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 bench/cases/*/build/
 .history/
+decks/*/export/

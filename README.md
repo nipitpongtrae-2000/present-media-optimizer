@@ -30,6 +30,8 @@ claude            # เปิด Claude Code ในโฟลเดอร์น�
 2. คอมเมนต์หรือพิมพ์บอกสิ่งที่อยากแก้ preview อัปเดตตามทุกครั้ง (ทั้ง HTML และ .pptx สร้างจาก YAML ชุดเดียวกัน)
 3. พอใจแล้ว `/export` เลือกได้ว่าจะเอา **PowerPoint**, **Google Slides** (อัปโหลดเข้า Google Drive ของคุณผ่าน connector) หรือ **HTML**
    ด้วยคำสั่งตรง: `python -m pmo export <deck> pptx|html|gslides|all` · `python -m pmo html <deck>`
+4. **ไฟล์ไม่รก:** export ได้ไฟล์ชื่อเดียวต่อรูปแบบใน `decks/<deck>/export/` เขียนทับทุกครั้ง ของเก่าย้ายไป `export/archive/`
+   เก็บไว้แค่ 3 เวอร์ชันล่าสุด ส่วน Google Slides เก็บไว้ 3 ไฟล์ล่าสุด ไฟล์ที่เก่ากว่านั้นย้ายลงถังขยะของ Drive
 
 ## แก้สไลด์แบบง่าย (สำหรับผู้ใช้)
 1. **พิมพ์บอกเป็นภาษาพูด** ไม่ต้องจำคำสั่ง เช่น

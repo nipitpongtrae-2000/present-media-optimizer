@@ -110,23 +110,47 @@ def cmd_html(a):
     print(f"built {build_html(Deck(a.deck), a.out).relative_to(ROOT) if not a.out else a.out}")
 
 
+KEEP = 3  # older exports kept in export/archive/
+
+
+def _publish(src, dest):
+    """Copy a build to export/<name> (one fixed name). The file it replaces goes to export/archive/
+    with a timestamp; only the KEEP newest archived copies of each kind stay."""
+    import datetime as dt
+    import shutil
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists():
+        arch = dest.parent / "archive"
+        arch.mkdir(exist_ok=True)
+        stamp = dt.datetime.fromtimestamp(dest.stat().st_mtime).strftime("%Y%m%d-%H%M%S")
+        shutil.move(str(dest), arch / f"{dest.stem}-{stamp}{dest.suffix}")
+        old = sorted(arch.glob(f"{dest.stem}-*{dest.suffix}"))
+        for f in old[:-KEEP]:
+            f.unlink()
+    shutil.copy(src, dest)
+    return dest
+
+
 def cmd_export(a):
-    """pptx / html files for the owner. Google Slides = upload the .pptx to Google Drive converted
-    to Slides (Claude does this with the Google Drive connector; by hand: drive.google.com > New > upload)."""
+    """Exports go to decks/<deck>/export/ under ONE name per format (<deck>.pptx, <deck>.html);
+    the previous export moves to export/archive/ (newest 3 kept). Google Slides = upload the exported
+    .pptx to Google Drive converted to Slides (Claude: Drive connector; by hand: drive.google.com > New > upload)."""
     from .html import build_html
     from .render import build
 
     deck = Deck(a.deck)
+    out_dir = deck.path / "export"
     out = []
     if a.format in ("pptx", "gslides", "all"):
-        out.append(build(deck))
+        out.append(_publish(build(deck), out_dir / f"{deck.name}.pptx"))
     if a.format in ("html", "all"):
-        out.append(build_html(deck))
+        out.append(_publish(build_html(deck), out_dir / f"{deck.name}.html"))
     for p in out:
         print(f"exported {p.relative_to(ROOT)}")
     if a.format == "gslides":
-        print("next: upload this .pptx to Google Drive as Google Slides (Drive connector create_file, "
-              "or drive.google.com > New > File upload, then Open with Google Slides)")
+        print("next: upload this .pptx to Google Drive as Google Slides, then trash Slides exports older than "
+              f"the newest {KEEP} (see gslides: lines in brief.md)")
 
 
 def cmd_set(a):
