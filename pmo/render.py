@@ -311,21 +311,37 @@ def _table(slide, name, box, theme, spec):
     header, rows = spec.get("header") or [], spec.get("rows") or []
     ncols = max([len(header)] + [len(r) for r in rows])
     nrows = len(rows) + (1 if header else 0)
-    row_h = min(h / max(nrows, 1), 0.6)
+    all_rows = ([header] if header else []) + rows
+    cells = [[str(r[c]) if c < len(r) else "" for c in range(ncols)] for r in all_rows]
+    # column widths follow the longest text in each column (at least 15% each)
+    longest = [max(fit.width(row[c]) for row in cells) or 1 for c in range(ncols)]
+    share = [max(0.15, n / sum(longest)) for n in longest]
+    col_w = [w * s / sum(share) for s in share]
+    # rows fill the box (up to 1.1in each); font = largest size where every cell fits its row
+    row_h = min(h / max(nrows, 1), 1.1)
+    small, body = theme["sizes"]["small"], theme["sizes"]["body"]
+    size = small
+    for cand in range(body + 2, small - 1, -1):
+        if all(fit.height_pt([cell], cand, col_w[c] - 0.2, fit.TEXT_SPACING) <= row_h * 72 * 0.8
+               for row in cells for c, cell in enumerate(row)):
+            size = cand
+            break
     gframe = slide.shapes.add_table(nrows, ncols, Inches(x), Inches(y), Inches(w), Inches(row_h * nrows))
     gframe.name = name
     table = gframe.table
-    size = max(theme["sizes"]["small"], min(theme["sizes"]["body"] - 4, 20))
-    all_rows = ([header] if header else []) + rows
-    for r, row in enumerate(all_rows):
+    for c, cw in enumerate(col_w):
+        table.columns[c].width = Inches(cw)
+    for r, row in enumerate(cells):
+        table.rows[r].height = Inches(row_h)
         is_head = bool(header) and r == 0
         for c in range(ncols):
             cell = table.cell(r, c)
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.fill.solid()
             cell.fill.fore_color.rgb = _rgb(theme, "primary" if is_head else ("surface" if r % 2 == 0 else "bg"))
             tf = cell.text_frame
             p = tf.paragraphs[0]
-            value = row[c] if c < len(row) else ""
+            value = all_rows[r][c] if c < len(all_rows[r]) else ""
             p.alignment = PP_ALIGN.RIGHT if (not is_head and _is_number(value)) else PP_ALIGN.LEFT
             _font(p.add_run(), theme, "body", size, "on_primary" if is_head else "text", is_head)
             p.runs[0].text = str(value)
